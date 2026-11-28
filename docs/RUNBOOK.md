@@ -58,8 +58,24 @@ run time. Give Preview its own database, or remove the database variables from P
   (`preview` builds an internal Android APK). The API host is baked in from `apps/mobile/eas.json`.
 - A store build cannot be rolled back. A bad release is fixed by a new build and a new store review,
   or by fixing the API so the released app keeps working.
-- **TO CONFIRM:** iOS signing, TestFlight and Play submission steps are added here once the client's
-  Apple and Google accounts exist (A2, A3).
+- **iOS config is ready (11/28/2026), no build made yet.** `apps/mobile/app.json` declares: iPhone
+  only; no non-exempt encryption (the app uses HTTPS and the system keychain only); and a privacy
+  manifest with no tracking and the required-reason API entries its dependencies use. If a
+  dependency is added or upgraded, re-check its `PrivacyInfo.xcprivacy` and update the list.
+- **First iOS build, once the client's Apple Developer organization account exists and the developer
+  has admin access (A2):**
+  1. `eas credentials --platform ios` — let EAS create the distribution certificate and provisioning
+     profile in the client's team.
+  2. Create the app record in App Store Connect for bundle id `com.deckbook.app`.
+  3. Add the App Store Connect app id and the Apple team id under `submit.production.ios` in
+     `apps/mobile/eas.json` (`ascAppId`, `appleTeamId`).
+  4. `eas build --platform ios --profile production`, then `eas submit --platform ios --profile production`
+     to send it to TestFlight.
+  5. On the TestFlight build, re-check that sign-in survives the return from Stripe Checkout, and
+     that the app icon renders (the `expo.icon` file has never been through a real build).
+- **TO CONFIRM:** the encryption answer and the data-collection entries (privacy manifest and App
+  Store privacy labels) are declarations made in the client's name — the client confirms them from
+  the privacy policy (A4). Play submission steps are added once the Google account exists (A3).
 
 ### Browser demo
 
