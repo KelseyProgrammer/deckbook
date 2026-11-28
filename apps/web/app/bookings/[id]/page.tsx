@@ -75,8 +75,15 @@ export default async function VoyageLedger({
   booking = await withElapsedWindow(booking);
 
   const crew = crewProfileById(booking.crewProfileId);
-  const boat = await prisma.user.findUnique({ where: { id: booking.boatUserId } });
-  if (!crew || !boat) notFound();
+  if (!crew) notFound();
+  // The boat account may have been deleted since (SOW v2 A1): the booking is a kept
+  // financial record, so the ledger still opens for the crew member — same "Boat"
+  // fallback as the list and the API.
+  const boat = await prisma.user.findUnique({
+    where: { id: booking.boatUserId },
+    select: { name: true },
+  });
+  const boatName = boat?.name ?? "Boat";
 
   const state = booking.state as BookingState;
   const cancelled = CANCEL_INFO[state];
@@ -111,7 +118,7 @@ export default async function VoyageLedger({
           <div className="ledger__parties">
             <div>
               <span className="field__label">Boat</span>
-              <p className="ledger__party-name">{boat.name}</p>
+              <p className="ledger__party-name">{boatName}</p>
             </div>
             <div>
               <span className="field__label">Crew · sets own rates</span>
