@@ -4,7 +4,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "vercel-build": "node ../../scripts/vercel-migrate.mjs && next build",
+    "vercel-build": "node ../../scripts/check-stripe-keys.mjs && node ../../scripts/vercel-migrate.mjs && next build",
     "lint": "eslint .",
     "test": "vitest run"
   },
