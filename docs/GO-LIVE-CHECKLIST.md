@@ -1,0 +1,122 @@
+# GO-LIVE-CHECKLIST.md — DECKBOOK
+
+> **DRAFT 11/28/2026 — not signed.** SOW v2 item B5: "written checklist signed off before the first
+> real user." Nothing here is a legal conclusion; items marked **Client** are the client's to decide
+> or supply (SOW v2 §6.i). Work status lives in `docs/SOW-V2-AUDIT.md`; this file is the gate.
+>
+> **The rule:** no real user signs up, and no live Stripe key is set, until every item in Sections
+> 1–5 is ticked and Section 7 is signed. An item may only be waived by the client in writing; record
+> the waiver in the Evidence column.
+
+How to use: tick the box, fill in the date and where the proof is (a commit, a screenshot, an email
+date, a Stripe id). "Dev" is the developer; "Client" is DECKBOOK LLC.
+
+## 1. Client decisions and documents received (in writing)
+
+| ✓ | Item | Owner | Date | Evidence |
+|---|---|---|---|---|
+| ☐ | Written confirmation that the client has taken legal advice on the delayed payout mechanism and elects to go live (SOW §6.i). **No live keys before this.** | Client | | |
+| ☐ | Attorney-approved Terms of Service | Client | | |
+| ☐ | Attorney-approved Privacy Policy, at a public URL | Client | | |
+| ☐ | Attorney-approved booking agreement | Client | | |
+| ☐ | Attorney-approved cancellation policy | Client | | |
+| ☐ | Cancellation refund tiers (weather, boat, crew) | Client | | |
+| ☐ | Final platform fee rate and which side pays it | Client | | |
+| ☐ | Admin email addresses | Client | | |
+| ☐ | Support contact (email or web page) | Client | | |
+| ☐ | Account deletion policy confirmed: credential documents deleted immediately; a failed Stripe account close does not block deletion; privacy-policy line covering retained booking rows and the deletion record | Client | | |
+| ☐ | Wording of the D-2 disclaimer under the DECKBOOK name confirmed | Client | | |
+| ☐ | Decision on real crew listings (scope item 1 in the audit doc) — without it the directory is empty once synthetic data is removed | Client | | |
+| ☐ | Decision on scheduled payout release (scope item 2) | Client | | |
+| ☐ | Decision on chargeback / failed-transfer webhooks and admin MFA (scope item 4) | Client | | |
+
+## 2. Payments — Stripe live mode (B1)
+
+| ✓ | Item | Owner | Date | Evidence |
+|---|---|---|---|---|
+| ☐ | Client's Stripe account activated for live payments; developer access granted | Client | | |
+| ☐ | Live secret key, publishable key and webhook signing secret set on the production host only (never in the repo, never on Preview) | Dev | | |
+| ☐ | Live webhook endpoint registered for `/api/stripe/webhook` (`checkout.session.completed`) | Dev | | |
+| ☐ | Live/test key-mismatch guard in place (app refuses to start with mixed key modes) | Dev | | |
+| ☐ | Demo-build wording removed from web and mobile | Dev | | |
+| ☐ | One crew member completes live Stripe onboarding; transfers capability active | Dev + Client | | |
+| ☐ | One live booking: funds held → trip complete → 48-hour window → payout, visible in the client's Stripe account | Dev + Client | | |
+| ☐ | One live refund completes, visible in the client's Stripe account | Dev + Client | | |
+| ☐ | Refund idempotency reviewed against the final tiers (today's key is only safe while every tier is a full refund) | Dev | | |
+
+## 3. Legal documents in the product (B2)
+
+| ✓ | Item | Owner | Date | Evidence |
+|---|---|---|---|---|
+| ☐ | Terms, Privacy Policy, booking agreement and cancellation policy shown in web and mobile, text exactly as supplied | Dev | | |
+| ☐ | Sign-up records acceptance with document version and timestamp; a new sign-up demonstrates it | Dev | | |
+| ☐ | Refund tiers and fee rate set to the written decision (`packages/payments/src/refund-tiers.ts`, `packages/types/src/booking-pricing.ts`) | Dev | | |
+| ☐ | D-2 disclaimer present at sign-up, on every profile and in the booking flow | Dev | | |
+| ☐ | Privacy policy and support links reachable in web footer, mobile Account tab, sign-in and sign-up | Dev | | |
+| ☐ | `pnpm compliance:check` green on the release commit (M-1) | Dev | | |
+
+## 4. Production hardening (B3)
+
+| ✓ | Item | Owner | Date | Evidence |
+|---|---|---|---|---|
+| ☐ | Development-only trusted origins removed (`exp://`, `localhost`, demo host) in `apps/web/lib/auth.ts` | Dev | | |
+| ☐ | Production admin allowlist (`ADMIN_EMAILS`) set to the client's addresses only | Dev | | |
+| ☐ | Preview deployments no longer use the production database | Dev | | |
+| ☐ | Database backups on, and one restore rehearsed (see `docs/RUNBOOK.md` §4) | Dev | | |
+| ☐ | Error monitoring live and a test error received | Dev | | |
+| ☐ | Uptime alerting live and a test alert received | Dev | | |
+| ☐ | Support contact wired into web and mobile | Dev | | |
+| ☐ | Synthetic seed profiles, demo accounts, `e2e-*` and `probe-*` accounts and their bookings removed from production | Dev | | |
+| ☐ | Demo passwords that appear in scripts and docs no longer open any production account | Dev | | |
+| ☐ | Credential documents stored in a client-owned private bucket; an object URL without a signature is refused | Dev | | |
+| ☐ | Test-mode credential documents removed from the production bucket (orphan sweep, dry-run first) | Dev | | |
+| ☐ | `BETTER_AUTH_SECRET` set on production and unique to it | Dev | | |
+| ☐ | Each item in this section demonstrated to the client (SOW §4.i) | Dev + Client | | |
+
+## 5. Accounts and ownership (B4)
+
+| ✓ | Item | Owner | Date | Evidence |
+|---|---|---|---|---|
+| ☐ | Hosting (Vercel) in a client-owned account; client logs in as owner | Client + Dev | | |
+| ☐ | Database (Neon) in a client-owned account; client logs in as owner | Client + Dev | | |
+| ☐ | File storage (Cloudflare R2) — client logs in as owner | Client + Dev | | |
+| ☐ | Mobile build service (Expo/EAS) in a client-owned account | Client + Dev | | |
+| ☐ | Source repository in a client-owned account | Client + Dev | | |
+| ☐ | Domain registered to the client and pointed at production (none exists today) | Client + Dev | | |
+| ☐ | Developer keeps the admin access needed to operate each account | Client | | |
+| ☐ | Contacts table in `docs/RUNBOOK.md` §7 filled in | Dev + Client | | |
+
+## 6. Store release (Part A) — required before public download, not before the first web user
+
+| ✓ | Item | Owner | Date | Evidence |
+|---|---|---|---|---|
+| ☐ | In-app account deletion live on web and mobile (web live 11/28/2026; mobile ships in the next store build) | Dev | | |
+| ☐ | Production iOS build on TestFlight; sign-in survives the return from Stripe Checkout on the standalone build | Dev | | |
+| ☐ | Production Android build in Play closed testing; date-picker Cancel checked on a device | Dev | | |
+| ☐ | Store listings, privacy labels, Data safety form, reviewer account and notes approved by the client | Dev + Client | | |
+| ☐ | Part B accepted before either store listing is released to the public (SOW §2.i sequencing), unless the client directs otherwise in writing | Client | | |
+
+## 7. Sign-off
+
+Go-live day checks, run by the developer on the production site immediately before sign-off:
+
+| ✓ | Check | Result |
+|---|---|---|
+| ☐ | Home page and directory load; no synthetic profiles shown | |
+| ☐ | New sign-up works and records document acceptance | |
+| ☐ | `/admin/credentials` and `/admin/metrics` open for an allowlisted admin and refuse everyone else | |
+| ☐ | Stripe dashboard is in live mode and shows the webhook endpoint healthy | |
+| ☐ | Monitoring and uptime dashboards green | |
+| ☐ | Latest database backup timestamp noted | |
+
+By signing, the client confirms the items above are complete or waived in writing, and authorizes
+opening DECKBOOK to real users.
+
+| | Name | Signature | Date |
+|---|---|---|---|
+| Client — DECKBOOK LLC | | | |
+| Developer — Ament Home & Tech Services, LLC | | | |
+
+Waivers and open items carried past go-live (each with the client's written approval date):
+
+1. 
