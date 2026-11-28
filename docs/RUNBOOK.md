@@ -75,6 +75,7 @@ Stored only in the host's environment settings, never in the repository. Names o
 | `POSTGRES_PRISMA_URL`, `DATABASE_URL`, `DATABASE_URL_UNPOOLED` | Vercel (from Neon) | database |
 | `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` | Vercel | sign-in sessions; the URL must equal the public site address |
 | `STRIPE_SECRET_KEY`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`, `STRIPE_CONNECT_WEBHOOK_SECRET` | Vercel | payments; all three must be the same mode |
+| `STRIPE_LIVE_MODE` | Vercel, production only | must be `confirmed` for live keys to work; unset in test mode |
 | `S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_BUCKET`, `S3_REGION`, `S3_FORCE_PATH_STYLE` | Vercel | credential document storage |
 | `ADMIN_EMAILS` | Vercel | who may open `/admin/*`; these addresses cannot self-register |
 | `EXPO_PUBLIC_API_URL` | `apps/mobile/eas.json` | API host baked into mobile builds |
@@ -135,6 +136,8 @@ to reconcile with Stripe after a restore (§4).
 | Payment taken twice, or after a cancellation | Stripe payment list for the booking | The webhook refunds orphaned payments automatically; confirm the refund exists in Stripe |
 | Credential upload fails | Browser console for a blocked cross-origin request; `S3_*` variables | Add the site address to the bucket's CORS origins (`docs/STORAGE-SWAP.md`) |
 | Mobile app cannot reach the API | The API host baked into the build | Keep the old host answering, or ship a new build |
+| Build fails with `check-stripe-keys: REFUSED` | The message names the variables at fault (never their values) | Make the secret and publishable keys the same mode; live keys also need `STRIPE_LIVE_MODE=confirmed` and are refused outside production. The previous deployment keeps running meanwhile |
+| Webhook deliveries return 400 after a key change | Function logs for "event rejected — the secret key is … mode" | The webhook signing secret belongs to an endpoint in the other mode; set the secret from the matching endpoint |
 | Chargeback or failed transfer | Stripe dashboard only — the app does not receive these events today (scope item 4) | Handle in Stripe; the client decides the outcome |
 
 For anything involving money: stop, check Stripe first, and change nothing in the database until the

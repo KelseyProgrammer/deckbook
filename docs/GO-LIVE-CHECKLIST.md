@@ -37,7 +37,8 @@ date, a Stripe id). "Dev" is the developer; "Client" is DECKBOOK LLC.
 | ☐ | Client's Stripe account activated for live payments; developer access granted | Client | | |
 | ☐ | Live secret key, publishable key and webhook signing secret set on the production host only (never in the repo, never on Preview) | Dev | | |
 | ☐ | Live webhook endpoint registered for `/api/stripe/webhook` (`checkout.session.completed`) | Dev | | |
-| ☐ | Live/test key-mismatch guard in place (app refuses to start with mixed key modes) | Dev | | |
+| ☐ | Live/test key-mismatch guard in place: the build fails and Stripe calls are refused on mixed key modes (built 11/28/2026, `packages/payments/src/key-mode.mjs`) | Dev | | |
+| ☐ | `STRIPE_LIVE_MODE=confirmed` set on production only, and only after the written confirmation in Section 1 — live keys are refused without it | Dev | | |
 | ☐ | Demo-build wording removed from web and mobile | Dev | | |
 | ☐ | One crew member completes live Stripe onboarding; transfers capability active | Dev + Client | | |
 | ☐ | One live booking: funds held → trip complete → 48-hour window → payout, visible in the client's Stripe account | Dev + Client | | |
