@@ -8,8 +8,7 @@ import { PayoutsSection } from "./payouts-section";
 
 /* Role-based account shell (SOW 2.i: role-based views/permissions).
    Real session check happens here; middleware only does the optimistic cookie gate.
-   Copy stays honest about build state: live actions link out, unbuilt phases are
-   named as upcoming, nothing is faked. */
+   Copy describes only what is live; nothing unbuilt is promised here. */
 
 export const metadata = { title: "Account — DECKBOOK" };
 
@@ -19,26 +18,16 @@ const SHELLS = {
     heading: "Your account is open — bookings are live.",
     lede:
       "Booking requests land on your bookings page; you accept or decline each one at your " +
-      "sole discretion, and declining never costs you anything. Your own board listing is a " +
-      "later build phase.",
+      "sole discretion, and declining never costs you anything.",
     liveAction: { href: "/bookings", label: "See your bookings" },
-    upcoming: [
-      ["LISTING", "Profile & services listing — roles, rates you set, availability, home port"],
-    ],
   },
   BOAT: {
     eyebrow: "ACCOUNT · BOAT",
     heading: "Your account is open — booking is live.",
     lede:
       "Find crew on the board and request them for specific dates. Payment is held at booking " +
-      "with the fee itemized; payout releases after the trip plus a 48-hour review window. " +
-      "(Demo build: the funds-held step is simulated until payments go live.)",
+      "with the fee itemized; payout releases after the trip plus a 48-hour review window.",
     liveAction: { href: "/bookings", label: "See your bookings" },
-    upcoming: [
-      ["PAYMENTS", "Real held payment via Stripe — the simulated step becomes a PaymentIntent"],
-      ["INSURANCE", "P&I attestation records move to your boat profile"],
-      ["REVIEWS", "Reviews accrue only from completed on-platform bookings"],
-    ],
   },
 } as const;
 
@@ -78,18 +67,6 @@ export default async function Account({
         ) : null}
 
         {accountType === "CREW" ? <PayoutsSection userId={session.user.id} /> : null}
-
-        <div className="account__panel account__panel--upcoming">
-          <span className="eyebrow">NEXT ON THE BUILD</span>
-          <ul className="account__upcoming">
-            {shell.upcoming.map(([label, desc]) => (
-              <li key={label}>
-                <span className="account__upcoming-label">{label}</span>
-                <span>{desc}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
 
         <div className="account__panel">
           <span className="eyebrow">DELETE ACCOUNT</span>

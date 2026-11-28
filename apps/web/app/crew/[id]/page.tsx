@@ -2,13 +2,14 @@ import { notFound } from "next/navigation";
 import { Container, DisclaimerD2, VerifiedSeal } from "@deckbook/ui";
 import seed from "../../../data/seed-crew.json";
 import { credentialsForProfile } from "../../../lib/credential-overrides";
+import { listingsSynthetic } from "../../../lib/launch-state";
 
 /* Crew profile — the registry plate, unfolded (SOW 2.i Directory & Search).
    Rule D-2: disclaimer renders on every profile (explicit placement, not just footer).
    Rule V-1: verified vs self-reported credentials visually distinct.
    Rule V-4: license class + expiry legible at a glance.
    Rule M-2: rates are crew-set; the copy says so.
-   Booking is honest about build state: the request affordance names the phase it arrives with. */
+   Booking is live: the panel states how payment is held and released. */
 
 type Credential = { kind: string; licenseClass?: string; expiresAt?: string; verified?: boolean };
 type Profile = {
@@ -87,7 +88,8 @@ export default async function CrewProfile({ params }: { params: Promise<{ id: st
           <div className="profile__head-row">
             {/* No ordinals in the board world (M-2/P-4): port furniture only, never a number */}
             <span className="eyebrow">
-              {crew.homePort.toUpperCase()} · SYNTHETIC DEMO PROFILE
+              {crew.homePort.toUpperCase()}
+              {listingsSynthetic ? " · SYNTHETIC PROFILE" : ""}
             </span>
             {verified && <VerifiedSeal />}
           </div>
@@ -152,8 +154,7 @@ export default async function CrewProfile({ params }: { params: Promise<{ id: st
           )}
         </section>
 
-        {/* Booking is live: request → crew decides → funds held (simulated until the
-            Stripe phase) → trip → 48h review → payout. */}
+        {/* Booking is live: request → crew decides → funds held → trip → 48h review → payout. */}
         <section className="profile__panel profile__panel--booking">
           <span className="eyebrow">BOOKING</span>
           <p className="profile__list">

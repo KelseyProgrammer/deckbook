@@ -15,6 +15,7 @@ export {
 } from "./booking-payment";
 export type { CheckoutInput, CheckoutUrls } from "./booking-payment";
 export { verifyStripeEvent } from "./webhook";
+export { stripeKeyMode, stripeKeyModeProblem } from "./key-mode.mjs";
 export { CANCEL_STATES, REFUND_TIERS, isCancelState, refundCentsFor } from "./refund-tiers";
 export type { CancelState } from "./refund-tiers";
 export { stripeRevenue, aggregateBalanceTransactions, sumUsdBalance } from "./revenue";

@@ -60,9 +60,8 @@ export default async function Bookings() {
             ) : (
               <>
                 <p>
-                  Your account isn&apos;t linked to a board profile yet — in this demo build, an
-                  operator links crew accounts to registry profiles (full crew onboarding is a
-                  later phase). Once linked, booking requests land here.
+                  Your account isn&apos;t linked to a board profile yet. Once it is, booking
+                  requests land here.
                 </p>
                 <p><a href="/directory">See the public board</a></p>
               </>

@@ -1,4 +1,5 @@
 import { boardData } from "../../../lib/board-data";
+import { listingsSynthetic } from "../../../lib/launch-state";
 import { checkRateLimit } from "../../../lib/rate-limit";
 import { createTtlCache } from "../../../lib/ttl-cache";
 
@@ -20,7 +21,11 @@ const LIMIT = 60; // requests per key per window
 const WINDOW_MS = 60_000;
 const BOARD_TTL_MS = 30_000;
 
-const boardCache = createTtlCache(async () => ({ profiles: await boardData() }), BOARD_TTL_MS);
+// `synthetic` lets the mobile app label the registry without hard-coding it (G-1).
+const boardCache = createTtlCache(
+  async () => ({ synthetic: listingsSynthetic, profiles: await boardData() }),
+  BOARD_TTL_MS,
+);
 
 function callerKey(req: Request): string {
   const fwd = req.headers.get("x-forwarded-for");
