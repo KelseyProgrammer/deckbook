@@ -1,11 +1,23 @@
 // generate-seed.mjs — deterministic synthetic seed data (SOW 2.i: ~25 South FL crew profiles).
 // Rule G-alignment: all data is fictional (SOW 6.i "synthetic, not real crew or customer information").
-// Run: node scripts/generate-seed.mjs  → writes apps/web/data/seed-crew.json
+// Run: node scripts/generate-seed.mjs [--start YYYY-MM-DD]  → writes apps/web/data/seed-crew.json
+// The 14-day availability window starts at AVAILABILITY_START. Everything else comes from the
+// fixed PRNG seed, so re-running with a new start changes ONLY the availability dates — names,
+// roles, rates, credentials and the open/booked pattern stay identical. The window is a fixed
+// two weeks: re-run with a newer start when the board's dates fall behind the calendar.
 import { writeFileSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+
+const AVAILABILITY_START = "2026-11-28"; // last refreshed 11/28/2026 (was 2026-08-28)
+const startArg = process.argv.indexOf("--start");
+const availabilityStart = startArg > -1 ? process.argv[startArg + 1] : AVAILABILITY_START;
+if (!/^\d{4}-\d{2}-\d{2}$/.test(availabilityStart ?? "") || Number.isNaN(Date.parse(`${availabilityStart}T00:00:00Z`))) {
+  console.error("generate-seed: --start must be a date like 2026-11-28");
+  process.exit(1);
+}
 
 // Deterministic PRNG (mulberry32) so the seed file is reproducible.
 function rng(seed) {
@@ -82,7 +94,7 @@ function credentialFor(role, i, verifiedBias) {
 
 function availability(days) {
   const out = [];
-  const start = new Date("2026-08-28T00:00:00Z");
+  const start = new Date(`${availabilityStart}T00:00:00Z`);
   for (let d = 0; d < days; d++) {
     const date = new Date(start.getTime() + d * 86400000).toISOString().slice(0, 10);
     const r = rand();
