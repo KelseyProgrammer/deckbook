@@ -39,11 +39,19 @@ export type BoardProfile = {
   stats: { tripsCompleted: number };
 };
 
+// Whether the board is the synthetic seed registry — sent by the API so the label
+// on profiles is never hard-coded here and goes away when real listings arrive (G-1).
+let synthetic = false;
+export function boardIsSynthetic(): boolean {
+  return synthetic;
+}
+
 export async function fetchBoard(): Promise<BoardProfile[]> {
   const res = await fetch(`${API_URL}/api/board`);
   if (!res.ok) throw new Error(`board fetch failed: ${res.status}`);
-  const json = (await res.json()) as { profiles: BoardProfile[] };
+  const json = (await res.json()) as { profiles: BoardProfile[]; synthetic?: boolean };
   if (!Array.isArray(json.profiles)) throw new Error("board response malformed");
+  synthetic = json.synthetic === true;
   // Guard array fields individually so server-side drift (a profile missing
   // credentials/availability) lands in the existing error+retry UI instead of
   // crashing the row/filter render, which assumes these are always arrays.

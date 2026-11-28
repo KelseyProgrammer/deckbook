@@ -47,7 +47,7 @@ export default async function AdminMetrics() {
                 <span className="eyebrow">PLATFORM FEES · REALIZED</span>
                 <p className="metrics__figure mono">{fmtUsd(m.revenue.realizedFeeCents)}</p>
                 <p className="metrics__note">
-                  Simulated — derived from booking records until Stripe payments go live.
+                  Estimated from booking records — Stripe figures are unavailable right now.
                 </p>
               </div>
               <div className="metrics__tile">

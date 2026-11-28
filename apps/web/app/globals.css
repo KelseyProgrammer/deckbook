@@ -462,18 +462,10 @@ a { color: inherit; }
 }
 .account__status { font-family: var(--font-display); font-weight: 500; font-size: 22px; text-transform: uppercase; letter-spacing: 0.02em; margin: 0 0 var(--s-2); }
 .account__lede { color: var(--ink-soft); max-width: var(--measure); margin: 0 0 var(--s-4); }
-.account__panel--upcoming { border-style: dashed; }
-.account__upcoming { list-style: none; margin: var(--s-3) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-3); }
-.account__upcoming li { display: flex; gap: var(--s-4); align-items: baseline; font-size: 14px; color: var(--ink-soft); }
-.account__upcoming-label {
-  font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.12em;
-  text-transform: uppercase; color: var(--ink); flex: none; width: 110px;
-}
 
 @media (max-width: 480px) {
   .role-fork { grid-template-columns: 1fr; }
   .account__head { flex-direction: column; align-items: flex-start; }
-  .account__upcoming li { flex-direction: column; gap: var(--s-1); }
 }
 
 /* ---------- the voyage ledger (booking flow, docs/BOOKING_BRIEF.md) ----------

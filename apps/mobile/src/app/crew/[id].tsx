@@ -9,7 +9,7 @@ import { API_URL } from "../../../lib/api";
 import { authClient, useSession } from "../../../lib/auth-client";
 import { authGuardState } from "../../../lib/auth-guard";
 import { claimButtonState, type Me } from "../../../lib/claim-state";
-import { cachedBoard, getBoard, type BoardCredential, type BoardProfile } from "../../../lib/board";
+import { boardIsSynthetic, cachedBoard, getBoard, type BoardCredential, type BoardProfile } from "../../../lib/board";
 import { color, font, space, radius } from "../../../lib/tokens";
 import { serverError } from "../../../lib/server-error";
 
@@ -200,7 +200,10 @@ export default function CrewProfileScreen() {
         <View pointerEvents="none" style={[styles.latitude, { top: "68%" }]} />
         <View style={styles.eyebrowRow}>
           {/* No ordinals in the board world (M-2/P-4): port furniture only, never a number */}
-          <Text style={styles.eyebrow}>{profile.homePort.toUpperCase()} · SYNTHETIC DEMO PROFILE</Text>
+          <Text style={styles.eyebrow}>
+            {profile.homePort.toUpperCase()}
+            {boardIsSynthetic() ? " · SYNTHETIC PROFILE" : ""}
+          </Text>
           {verified && (
             <View style={styles.seal}>
               <SealRing size={22} />

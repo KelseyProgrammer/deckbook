@@ -1,9 +1,11 @@
 import { Container } from "@deckbook/ui";
+import { currentLaunchNotes } from "../lib/launch-state";
 
 /* Landing — see docs/DESIGN.md.
    L1: institutional first glance (chart field, engraved serif).
    L4: immediate fork into the two real intents; concrete verbs; escrow *shown* as the trail. */
 export default function Home() {
+  const launchNotes = currentLaunchNotes();
   return (
     <main>
       <section className="hero on-navy">
@@ -21,9 +23,9 @@ export default function Home() {
             <a className="btn btn--brass" href="/directory">Browse the directory</a>
             <a className="btn btn--ghost-navy" href="/sign-up?role=CREW">List my services</a>
           </div>
-          {/* Sincerity note (docs/DESIGN.md R5): the escrow trail below describes the launch
-              product; until payments are wired, say so — remove at launch. */}
-          <p className="hero__note">PRE-LAUNCH BUILD · BOOKING OPENS WITH THE PAYMENTS PHASE · ALL LISTINGS SYNTHETIC</p>
+          {/* Sincerity note (docs/DESIGN.md R5): derived from the real state in
+              lib/launch-state.ts — it is empty, and this line gone, at launch. */}
+          {launchNotes.length > 0 ? <p className="hero__note">{launchNotes.join(" · ")}</p> : null}
         </Container>
       </section>
 

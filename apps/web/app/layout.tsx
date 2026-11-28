@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { Oswald, Archivo, Martian_Mono } from "next/font/google";
 import { DisclaimerD2, Container } from "@deckbook/ui";
+import { listingsSynthetic } from "../lib/launch-state";
 import "./globals.css";
 
 // Self-hosted at build via next/font (no FOUT). tokens.css resolves the --next-font-* vars.
@@ -54,7 +55,9 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
           <Container wide>
             {/* Rule D-2 — persistent on every page */}
             <DisclaimerD2 />
-            <p className="footer__legal">© 2026 DECKBOOK · SOUTH FLORIDA FISHERY · SYNTHETIC DEMO DATA</p>
+            <p className="footer__legal">
+              © 2026 DECKBOOK · SOUTH FLORIDA FISHERY{listingsSynthetic ? " · SYNTHETIC LISTINGS" : ""}
+            </p>
           </Container>
         </footer>
       </body>

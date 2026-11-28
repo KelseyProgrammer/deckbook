@@ -39,7 +39,7 @@ date, a Stripe id). "Dev" is the developer; "Client" is DECKBOOK LLC.
 | ☐ | Live webhook endpoint registered for `/api/stripe/webhook` (`checkout.session.completed`) | Dev | | |
 | ☐ | Live/test key-mismatch guard in place: the build fails and Stripe calls are refused on mixed key modes (built 11/28/2026, `packages/payments/src/key-mode.mjs`) | Dev | | |
 | ☐ | `STRIPE_LIVE_MODE=confirmed` set on production only, and only after the written confirmation in Section 1 — live keys are refused without it | Dev | | |
-| ☐ | Demo-build wording removed from web and mobile | Dev | | |
+| ☐ | No "synthetic" or "test mode" label showing on the home page, footer or a profile (they are derived from the seed registry and the publishable key, so this confirms both really changed; stale demo wording was removed 11/28/2026) | Dev | | |
 | ☐ | One crew member completes live Stripe onboarding; transfers capability active | Dev + Client | | |
 | ☐ | One live booking: funds held → trip complete → 48-hour window → payout, visible in the client's Stripe account | Dev + Client | | |
 | ☐ | One live refund completes, visible in the client's Stripe account | Dev + Client | | |

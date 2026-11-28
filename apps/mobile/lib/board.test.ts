@@ -132,3 +132,19 @@ describe("getBoard", () => {
     expect((await mod.getBoard())[0].id).toBe("c");
   });
 });
+
+describe("boardIsSynthetic", () => {
+  it("is false before any fetch and when the API omits the flag", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => jsonResponse({ profiles: [] })));
+    const { fetchBoard, boardIsSynthetic } = await freshBoard();
+    expect(boardIsSynthetic()).toBe(false);
+    await fetchBoard();
+    expect(boardIsSynthetic()).toBe(false);
+  });
+  it("follows the API's synthetic flag", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => jsonResponse({ synthetic: true, profiles: [] })));
+    const { fetchBoard, boardIsSynthetic } = await freshBoard();
+    await fetchBoard();
+    expect(boardIsSynthetic()).toBe(true);
+  });
+});
