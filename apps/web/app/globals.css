@@ -1,6 +1,6 @@
 @import "@deckbook/ui/src/tokens.css";
 
-/* fonts: next/font in layout.tsx sets --next-font-*, resolved by tokens.css */
+/* fonts: app/fonts.css (bundled files in public/fonts/v1) sets --next-font-*, resolved by tokens.css */
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }

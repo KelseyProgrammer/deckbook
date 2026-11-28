@@ -1,14 +1,13 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { Oswald, Archivo, Martian_Mono } from "next/font/google";
 import { DisclaimerD2, Container } from "@deckbook/ui";
 import { listingsSynthetic } from "../lib/launch-state";
+// Fonts are bundled in the repo (public/fonts/v1 + fonts.css) — the build makes no
+// network request for them. fonts.css sets the --next-font-* vars tokens.css reads.
+import "./fonts.css";
 import "./globals.css";
 
-// Self-hosted at build via next/font (no FOUT). tokens.css resolves the --next-font-* vars.
-const display = Oswald({ subsets: ["latin"], weight: ["500", "700"], variable: "--next-font-display" });
-const body = Archivo({ subsets: ["latin"], weight: ["400", "600"], variable: "--next-font-body" });
-const mono = Martian_Mono({ subsets: ["latin"], weight: "400", variable: "--next-font-mono" });
+const PRELOAD_FONTS = ["oswald-latin", "archivo-latin", "martian-mono-latin"];
 
 export const metadata = {
   title: "DECKBOOK — Sportfishing Crew Directory & Booking",
@@ -18,7 +17,19 @@ export const metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable}`}>
+    <html lang="en">
+      <head>
+        {PRELOAD_FONTS.map((name) => (
+          <link
+            key={name}
+            rel="preload"
+            href={`/fonts/v1/${name}.woff2`}
+            as="font"
+            type="font/woff2"
+            crossOrigin="anonymous"
+          />
+        ))}
+      </head>
       <body>
         {/* direction contract must survive the production build as real markup */}
         <script
