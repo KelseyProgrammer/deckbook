@@ -3,6 +3,7 @@ import { Container, DisclaimerD2, VerifiedSeal } from "@deckbook/ui";
 import seed from "../../../data/seed-crew.json";
 import { credentialsForProfile } from "../../../lib/credential-overrides";
 import { listingsSynthetic } from "../../../lib/launch-state";
+import { rollAvailability, seedWindowStart, todayInFishery } from "../../../lib/rolling-availability";
 
 /* Crew profile — the registry plate, unfolded (SOW 2.i Directory & Search).
    Rule D-2: disclaimer renders on every profile (explicit placement, not just footer).
@@ -71,7 +72,9 @@ export default async function CrewProfile({ params }: { params: Promise<{ id: st
   const { id } = await params;
   const index = profiles.findIndex((p) => p.id === id);
   if (index === -1) notFound();
-  const crew = profiles[index];
+  // Same calendar roll as the board (lib/rolling-availability.ts), anchored on the
+  // whole seed's start so this page and the board always show the same dates.
+  const [crew] = rollAvailability([profiles[index]], todayInFishery(), seedWindowStart);
 
   const dbCredentials = await credentialsForProfile(crew.id);
   const credentials = dbCredentials ?? crew.credentials;

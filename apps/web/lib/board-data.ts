@@ -2,6 +2,7 @@ import "server-only";
 import type { CrewCardData } from "@deckbook/ui";
 import seed from "../data/seed-crew.json";
 import { credentialOverrideMap, type PublicCredential } from "./credential-overrides";
+import { rollAvailability, seedWindowStart, todayInFishery } from "./rolling-availability";
 
 /* The one board-assembly source: the directory page and GET /api/board must
    never disagree about what the public sees (V-1 board/profile agreement;
@@ -74,7 +75,14 @@ export function toPublicProfile(p: BoardProfile) {
 export type PublicBoardProfile = ReturnType<typeof toPublicProfile>;
 
 export async function boardData(): Promise<PublicBoardProfile[]> {
-  const all = seed.profiles as unknown as BoardProfile[];
+  // The seed's 14-day availability pattern rolls with the calendar — see
+  // lib/rolling-availability.ts. Web directory, profile page and the mobile feed
+  // all read through here or use the same anchor, so they never disagree.
+  const all = rollAvailability(
+    seed.profiles as unknown as BoardProfile[],
+    todayInFishery(),
+    seedWindowStart,
+  );
   // Fail loud on DB failure — a silent seed-only fallback would serve stale
   // verified state (V-1).
   const merged = mergeBoard(all, await credentialOverrideMap());

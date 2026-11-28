@@ -4,7 +4,9 @@
 // The 14-day availability window starts at AVAILABILITY_START. Everything else comes from the
 // fixed PRNG seed, so re-running with a new start changes ONLY the availability dates — names,
 // roles, rates, credentials and the open/booked pattern stay identical. The window is a fixed
-// two weeks: re-run with a newer start when the board's dates fall behind the calendar.
+// two weeks, but the web app shifts it to start "today" on every read
+// (apps/web/lib/rolling-availability.ts), so the start date here is only an anchor and the
+// file does not need regenerating to stay current.
 import { writeFileSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";

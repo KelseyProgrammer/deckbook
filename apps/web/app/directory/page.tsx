@@ -29,9 +29,10 @@ export default async function Directory({ searchParams }: { searchParams: Promis
   // never contradicts the profile page (V-1).
   const board = await boardData();
   const ports = [...new Set(all.map((c) => c.homePort))].sort();
-  // Strip window start: earliest seeded availability date — deterministic, no new Date().
+  // Strip window start: the earliest availability date on the board — today, because the
+  // seed's dates roll with the calendar (lib/rolling-availability.ts).
   // Profiles whose window opens later render leading days closed (M-2: absence is closed).
-  const windowStart = all.flatMap((c) => c.availability.map((a) => a.date)).sort()[0];
+  const windowStart = board.flatMap((c) => c.availability.map((a) => a.date)).sort()[0];
 
   const results = board.filter((c) => {
     if (role && !c.roles.includes(role)) return false;
