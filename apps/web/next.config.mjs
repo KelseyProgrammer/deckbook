@@ -17,6 +17,15 @@ const nextConfig = {
     "/**": ["../../node_modules/.pnpm/@prisma+client*/node_modules/.prisma/client/*.node"],
   },
   transpilePackages: ["@deckbook/ui", "@deckbook/types", "@deckbook/payments", "@deckbook/db"],
-  async headers() { return [{ source: "/(.*)", headers: securityHeaders }]; },
+  async headers() {
+    return [
+      { source: "/(.*)", headers: securityHeaders },
+      // Bundled fonts are versioned by folder (public/fonts/v1), so they never change in place.
+      {
+        source: "/fonts/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+    ];
+  },
 };
 export default nextConfig;

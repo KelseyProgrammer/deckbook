@@ -42,6 +42,10 @@ goes live, so write migrations that the previous code can also run against.
 **TO CONFIRM before go-live:** Preview deployments still read and write the production database at
 run time. Give Preview its own database, or remove the database variables from Preview.
 
+**Fonts** are files in the repository (`apps/web/public/fonts/v1`, rules in `apps/web/app/fonts.css`).
+The build downloads nothing for them. They are cached for a year, so a changed font goes in a new
+`v2` folder with the paths updated — never replace a file in place.
+
 ### Rolling back the web app
 
 - In Vercel → `deckbook-web` → Deployments, pick the last good deployment and choose

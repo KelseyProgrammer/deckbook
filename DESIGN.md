@@ -193,7 +193,7 @@ section 4 — the *why*. Keep that division.
 **Key Characteristics:**
 - One monumental board: full-width white rows on a grey ground under a navy banner — no cards
 - Brass as a closed ledger of meanings: verification, primary action, open-day fill, display accent
-- Oswald condensed caps as matter, Archivo body, Martian Mono data — self-hosted via next/font
+- Oswald condensed caps as matter, Archivo body, Martian Mono data — self-hosted from files bundled in the repo (`apps/web/public/fonts/v1`)
 - Flat, edge-drawn surfaces; 2px "plate" radius; row hover inverts to navy
 - Exactly one authored motion moment (the availability strip painting in on row hover)
 - Compliance-bound copy: marketplace vocabulary only (M-1), D-2 disclaimer persistent, no ranks
@@ -250,7 +250,7 @@ would dilute the seal.
 **Body Font:** Archivo 400/600 (with system-ui, sans-serif)
 **Data/Label Font:** Martian Mono 400 (with ui-monospace, monospace)
 
-All three are self-hosted at build via `next/font` in `apps/web/app/layout.tsx` (no FOUT);
+All three are served from files bundled in the repo (`apps/web/public/fonts/v1`, rules in `apps/web/app/fonts.css`, latin files preloaded in `apps/web/app/layout.tsx`; metric-adjusted fallbacks, no layout shift);
 `tokens.css` resolves the `--next-font-*` variables.
 
 **Character:** Monumental condensed caps as the matter of the page — dockside results-board
