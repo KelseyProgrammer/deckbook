@@ -45,7 +45,7 @@
 
 ## Scope decisions to raise with the client (§5.iii) — no work until confirmed
 
-1. **Real crew listings (go-live blocker).** The directory is `apps/web/data/seed-crew.json` (25 synthetic profiles); a crew member can only claim one of them. Removing synthetic data under B3 leaves an empty directory and no way to list. Quote drafted 11/28 as `docs/SOW-V2-ADDENDUM-1-REAL-CREW-LISTINGS.md` (40–61 h estimate; fee is a draft figure; not sent).
+1. **Real crew listings (go-live blocker).** The directory is `apps/web/data/seed-crew.json` (25 synthetic profiles); a crew member can only claim one of them. Removing synthetic data under B3 leaves an empty directory and no way to list. Quote drafted 11/28 as `docs/SOW-V2-ADDENDUM-1-REAL-CREW-LISTINGS.md` (40–61 h estimate; fixed fee $1,600 set by the developer 11/28; payment schedule to be added by the developer; not sent).
 2. **Scheduled payout release.** Payout fires only when someone opens the booking. Small; recommended with B1.
 3. **The rename itself** — Scope Change Note.
 4. **Webhook coverage** for chargebacks and failed transfers, and **admin MFA** (D-1) — recommended before real money.
