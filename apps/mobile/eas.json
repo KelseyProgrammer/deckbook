@@ -19,5 +19,8 @@
         "EXPO_PUBLIC_API_URL": "https://deckbook-web.vercel.app"
       }
     }
+  },
+  "submit": {
+    "production": {}
   }
 }

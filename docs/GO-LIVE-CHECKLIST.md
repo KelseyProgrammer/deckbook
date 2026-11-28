@@ -93,6 +93,7 @@ date, a Stripe id). "Dev" is the developer; "Client" is DECKBOOK LLC.
 |---|---|---|---|---|
 | ☐ | In-app account deletion live on web and mobile (web live 11/28/2026; mobile ships in the next store build) | Dev | | |
 | ☐ | Production iOS build on TestFlight; sign-in survives the return from Stripe Checkout on the standalone build | Dev | | |
+| ☐ | Encryption declaration (HTTPS and system keychain only) and privacy-manifest data-collection entries confirmed against the privacy policy | Client | | |
 | ☐ | Production Android build in Play closed testing; date-picker Cancel checked on a device | Dev | | |
 | ☐ | Store listings, privacy labels, Data safety form, reviewer account and notes approved by the client | Dev + Client | | |
 | ☐ | Part B accepted before either store listing is released to the public (SOW §2.i sequencing), unless the client directs otherwise in writing | Client | | |
