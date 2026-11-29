@@ -25,11 +25,14 @@
 | App name | 30 | `DECKBOOK: Sportfishing Crew` | 27 |
 | Subtitle | 30 | `Find and book fishing crew` | 26 |
 | Promotional text | 170 | `Mates, deckhands and licensed captains list their own services and rates. Boats book them, with payment held until the trip is done.` | 132 |
-| Keywords | 100 | `sportfishing,fishing,crew,mate,deckhand,captain,charter,boat,offshore,tournament,sailfish,booking` | 97 |
+| Keywords | 100 | `mate,deckhand,captain,charter,boat,offshore,tournament,sailfish,swordfish,mahi,florida,keys,cook` | 96 |
 | Primary category | — | Business (recommended) | |
 | Secondary category | — | Sports | |
 | Devices | — | iPhone only | |
 | Price | — | Free | |
+
+Keywords leave out words already in the name and subtitle (sportfishing, fishing, crew, book), which
+Apple indexes anyway. Keyword tuning beyond this is app store optimization, which the SOW excludes.
 
 **Description** (limit 4,000)
 
