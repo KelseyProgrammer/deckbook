@@ -19,7 +19,17 @@ const ACCOUNT_OPTIONS = [
   },
 ] as const;
 
-export function SignUpForm({ initialRole }: { initialRole?: string }) {
+/** A published legal document the new account must agree to (SOW v2 B2). */
+export type SignupLegalDoc = { key: string; title: string; path: string };
+
+export function SignUpForm({
+  initialRole,
+  legalDocs = [],
+}: {
+  initialRole?: string;
+  /** Empty until the client's documents are supplied — then nothing extra is asked. */
+  legalDocs?: SignupLegalDoc[];
+}) {
   const router = useRouter();
   const [role, setRole] = useState(initialRole === "BOAT" ? "BOAT" : "CREW");
   const [error, setError] = useState<string | null>(null);
@@ -37,6 +47,9 @@ export function SignUpForm({ initialRole }: { initialRole?: string }) {
       accountType: role,
       // Only ever true here: the required checkbox below gates submission (D-2).
       disclaimerAccepted: form.get("disclaimer") === "on",
+      // SOW v2 B2: sent only when there are documents to agree to; the server
+      // re-checks against its own list and records each document's version.
+      ...(legalDocs.length > 0 ? { legalAccepted: form.get("legal") === "on" } : {}),
     });
     if (err) {
       setError(err.message ?? "Could not create the account. Check the fields and try again.");
@@ -90,6 +103,24 @@ export function SignUpForm({ initialRole }: { initialRole?: string }) {
           legal compliance including insurance.
         </span>
       </label>
+
+      {/* SOW v2 B2: shown only once the client's documents are published. The titles
+          link to the full text; the box is required to proceed. */}
+      {legalDocs.length > 0 && (
+        <label className="auth__disclaimer">
+          <input type="checkbox" name="legal" required disabled={pending} />
+          <span>
+            I agree to the{" "}
+            {legalDocs.map((d, i) => (
+              <span key={d.key}>
+                {i > 0 && (i === legalDocs.length - 1 ? " and " : ", ")}
+                <a href={d.path} target="_blank" rel="noreferrer">{d.title}</a>
+              </span>
+            ))}
+            .
+          </span>
+        </label>
+      )}
 
       {error && (
         <p className="auth__error" role="alert">

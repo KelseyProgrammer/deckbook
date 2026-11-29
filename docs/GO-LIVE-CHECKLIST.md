@@ -49,7 +49,8 @@ date, a Stripe id). "Dev" is the developer; "Client" is DECKBOOK LLC.
 
 | ✓ | Item | Owner | Date | Evidence |
 |---|---|---|---|---|
-| ☐ | Terms, Privacy Policy, booking agreement and cancellation policy shown in web and mobile, text exactly as supplied | Dev | | |
+| ☐ | Terms, Privacy Policy, booking agreement and cancellation policy shown in web and mobile, text exactly as supplied (pasted into `apps/web/lib/legal-documents.ts` with the client's version identifier; mechanism built 11/29/2026) | Dev | | |
+| ☐ | Client has said which documents are agreed to at sign-up, and whether acceptance records are kept when an account is deleted | Client | | |
 | ☐ | Sign-up records acceptance with document version and timestamp; a new sign-up demonstrates it | Dev | | |
 | ☐ | Refund tiers and fee rate set to the written decision (`packages/payments/src/refund-tiers.ts`, `packages/types/src/booking-pricing.ts`) | Dev | | |
 | ☐ | D-2 disclaimer present at sign-up, on every profile and in the booking flow | Dev | | |

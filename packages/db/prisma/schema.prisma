@@ -34,12 +34,37 @@ model User {
   disclaimerAccepted   Boolean   @default(false)
   disclaimerAcceptedAt DateTime?
 
+  // SOW v2 B2: the account agreed, at sign-up, to every legal document then required.
+  // Which documents and which versions is recorded per document in LegalAcceptance;
+  // this flag is the sign-up input and a coarse backstop if that write ever failed.
+  legalAccepted Boolean @default(false)
+
   sessions Session[]
   accounts Account[]
   credentialDocs CredentialDoc[] @relation("UserCredentialDocs")
 
   @@unique([email])
   @@map("user")
+}
+
+// ---------- Legal document acceptance (SOW v2 B2) ----------
+// One row per document a user agreed to: which document, which exact version, when,
+// and in what context ("SIGNUP"). The document text itself lives in
+// apps/web/lib/legal-documents.ts — never here. No User relation on purpose, like
+// Booking: the row holds only a user id, a document key, a version and a time (no
+// name, email or other personal field, D-1). Whether these rows are kept or removed
+// when an account is deleted is a data-retention decision for the client's privacy
+// policy; today they are kept (account deletion does not touch this table).
+model LegalAcceptance {
+  id          String   @id @default(cuid())
+  userId      String
+  documentKey String
+  version     String
+  context     String
+  acceptedAt  DateTime @default(now())
+
+  @@index([userId])
+  @@map("legal_acceptance")
 }
 
 // ---------- Booking Flow (SOW 2.i, docs/BOOKING_BRIEF.md) ----------

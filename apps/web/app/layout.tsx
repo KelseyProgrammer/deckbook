@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { DisclaimerD2, Container } from "@deckbook/ui";
 import { listingsSynthetic } from "../lib/launch-state";
+import { publishedDocuments } from "../lib/legal-documents";
 // Fonts are bundled in the repo (public/fonts/v1 + fonts.css) — the build makes no
 // network request for them. fonts.css sets the --next-font-* vars tokens.css reads.
 import "./fonts.css";
@@ -66,6 +67,14 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
           <Container wide>
             {/* Rule D-2 — persistent on every page */}
             <DisclaimerD2 />
+            {/* SOW v2 B2 / A4: links appear only for documents the client has supplied. */}
+            {publishedDocuments().length > 0 && (
+              <nav className="footer__docs" aria-label="Legal documents">
+                {publishedDocuments().map((d) => (
+                  <a key={d.key} href={`/legal/${d.key}`}>{d.title}</a>
+                ))}
+              </nav>
+            )}
             <p className="footer__legal">
               © 2026 DECKBOOK · SOUTH FLORIDA FISHERY{listingsSynthetic ? " · SYNTHETIC LISTINGS" : ""}
             </p>
