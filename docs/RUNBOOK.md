@@ -39,8 +39,12 @@ Account ownership moves to the client under B4; update this table when it does.
 `VERCEL_ENV=production`). A Preview build never migrates. A migration is applied before the new code
 goes live, so write migrations that the previous code can also run against.
 
-**TO CONFIRM before go-live:** Preview deployments still read and write the production database at
-run time. Give Preview its own database, or remove the database variables from Preview.
+**Preview deployments have no database.** Vercel still hands Preview the production database
+variables (the Neon integration assigns them to both environments), but the app refuses to use them
+outside production (`packages/db/src/datasource.ts`). On a preview, the home page loads and any page
+that needs data shows an error. To give previews real data, create a separate database or Neon
+branch and set `PREVIEW_DATABASE_URL` for the Preview environment only; no code change is needed.
+Optional second protection: in Vercel → Storage → the Neon database, untick Preview for this project.
 
 **Fonts** are files in the repository (`apps/web/public/fonts/v1`, rules in `apps/web/app/fonts.css`).
 The build downloads nothing for them. They are cached for a year, so a changed font goes in a new

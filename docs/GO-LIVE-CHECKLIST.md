@@ -64,7 +64,7 @@ date, a Stripe id). "Dev" is the developer; "Client" is DECKBOOK LLC.
 |---|---|---|---|---|
 | ☐ | Development-only trusted origins removed (`exp://`, `localhost`, demo host) in `apps/web/lib/auth.ts` | Dev | | |
 | ☐ | Production admin allowlist (`ADMIN_EMAILS`) set to the client's addresses only | Dev | | |
-| ☐ | Preview deployments no longer use the production database | Dev | | |
+| ☐ | Preview deployments no longer use the production database (guard in code since 11/29/2026; confirm on a preview build that a data page errors and the logs show the stand-in address) | Dev | | |
 | ☐ | Database backups on, and one restore rehearsed (see `docs/RUNBOOK.md` §4) | Dev | | |
 | ☐ | Error monitoring live and a test error received | Dev | | |
 | ☐ | Uptime alerting live and a test alert received | Dev | | |
