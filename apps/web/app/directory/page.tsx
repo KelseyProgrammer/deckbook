@@ -1,5 +1,5 @@
-import { AnchorMark, CompassRose, Container, CrewCard, type CrewCardData } from "@deckbook/ui";
-import seed from "../../data/seed-crew.json";
+import { AnchorMark, CompassRose, Container, CrewCard } from "@deckbook/ui";
+import { LISTING_PORTS } from "@deckbook/types";
 import { boardData } from "../../lib/board-data";
 
 /* Directory & Search (SOW 2.i): listing page + filters {role, port, availability date, verified-only}.
@@ -24,11 +24,10 @@ export const metadata = { title: "Crew Directory — DECKBOOK" };
 
 export default async function Directory({ searchParams }: { searchParams: Promise<Search> }) {
   const { role = "", port = "", date = "", verified = "" } = await searchParams;
-  const all = seed.profiles as unknown as CrewCardData[];
-  // Claimed profiles with uploaded docs show DB credential state — the board
-  // never contradicts the profile page (V-1).
+  // Real listings plus (while switched on) the synthetic seed; profiles with uploaded
+  // docs show DB credential state — the board never contradicts the profile page (V-1).
   const board = await boardData();
-  const ports = [...new Set(all.map((c) => c.homePort))].sort();
+  const ports = [...LISTING_PORTS].sort();
   // Strip window start: the earliest availability date on the board — today, because the
   // seed's dates roll with the calendar (lib/rolling-availability.ts).
   // Profiles whose window opens later render leading days closed (M-2: absence is closed).
@@ -115,7 +114,7 @@ export default async function Directory({ searchParams }: { searchParams: Promis
               ))}
             </div>
             <p className="board__count mono">
-              {results.length} of {all.length} listed
+              {results.length} of {board.length} listed
             </p>
           </>
         )}

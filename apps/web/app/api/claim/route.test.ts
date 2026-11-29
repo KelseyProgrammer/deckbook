@@ -11,10 +11,8 @@ const seams = vi.hoisted(() => ({
 
 vi.mock("../../../lib/auth", () => ({ auth: { api: { getSession: seams.getSession } } }));
 vi.mock("@deckbook/db", () => ({ prisma: seams.prisma }));
-// A real seed profile id exists; use one from the JSON. Mock the seed import to a known set.
-vi.mock("../../../data/seed-crew.json", () => ({
-  default: { profiles: [{ id: "p-known", displayName: "Test Crew", roles: ["MATE"] }] },
-}));
+// Seed ids come from the registry (empty once seed listings are switched off).
+vi.mock("../../../lib/crew-registry", () => ({ seedProfileIds: () => new Set(["p-known"]) }));
 vi.mock("next/headers", () => ({ headers: vi.fn(async () => new Headers()) }));
 
 import { POST } from "./route";

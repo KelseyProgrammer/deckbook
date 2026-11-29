@@ -40,8 +40,13 @@ export async function createBookingRequest(
     return { error: "Only boat accounts send booking requests.", status: 403 };
   }
 
-  const crew = crewProfileById(input.crewProfileId);
+  const crew = await crewProfileById(input.crewProfileId);
   if (!crew) return { error: "Unknown crew profile.", status: 400 };
+  // An unpublished or taken-down listing takes no new requests. Stated as a fact
+  // about the listing, never about the crew member (M-2).
+  if (crew.bookable === false) {
+    return { error: "This listing isn't taking requests right now.", status: 400 };
+  }
 
   const tripType = input.tripType as TripType;
   if (!TRIP_TYPES.includes(tripType) || !tripTypesFor(crew).includes(tripType)) {

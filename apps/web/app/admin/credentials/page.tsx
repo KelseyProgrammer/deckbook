@@ -32,6 +32,14 @@ export default async function AdminCredentials() {
       uploadedBy: { select: { email: true } },
     },
   });
+  // Listing or seed-profile name for each document's profile, resolved once per profile.
+  const profileNames = new Map(
+    await Promise.all(
+      [...new Set(docs.map((d) => d.profileId))].map(
+        async (id) => [id, (await crewProfileById(id))?.displayName ?? id] as const,
+      ),
+    ),
+  );
 
   return (
     <main className="admincreds">
@@ -55,7 +63,7 @@ export default async function AdminCredentials() {
             <tbody>
               {docs.map((d) => (
                 <tr key={d.id}>
-                  <td>{crewProfileById(d.profileId)?.displayName ?? d.profileId}</td>
+                  <td>{profileNames.get(d.profileId) ?? d.profileId}</td>
                   <td>{d.kind}</td>
                   <td>{d.licenseClass ?? "—"}</td>
                   <td>{d.expiresAt ? d.expiresAt.toISOString().slice(0, 10) : "—"}</td>

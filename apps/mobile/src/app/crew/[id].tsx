@@ -202,7 +202,7 @@ export default function CrewProfileScreen() {
           {/* No ordinals in the board world (M-2/P-4): port furniture only, never a number */}
           <Text style={styles.eyebrow}>
             {profile.homePort.toUpperCase()}
-            {boardIsSynthetic() ? " · SYNTHETIC PROFILE" : ""}
+            {(profile.synthetic ?? boardIsSynthetic()) ? " · SYNTHETIC PROFILE" : ""}
           </Text>
           {verified && (
             <View style={styles.seal}>

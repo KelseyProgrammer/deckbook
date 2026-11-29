@@ -1,9 +1,7 @@
 import { notFound } from "next/navigation";
 import { Container, DisclaimerD2, VerifiedSeal } from "@deckbook/ui";
-import seed from "../../../data/seed-crew.json";
 import { credentialsForProfile } from "../../../lib/credential-overrides";
-import { listingsSynthetic } from "../../../lib/launch-state";
-import { rollAvailability, seedWindowStart, todayInFishery } from "../../../lib/rolling-availability";
+import { getProfile } from "../../../lib/crew-registry";
 
 /* Crew profile — the registry plate, unfolded (SOW 2.i Directory & Search).
    Rule D-2: disclaimer renders on every profile (explicit placement, not just footer).
@@ -11,27 +9,6 @@ import { rollAvailability, seedWindowStart, todayInFishery } from "../../../lib/
    Rule V-4: license class + expiry legible at a glance.
    Rule M-2: rates are crew-set; the copy says so.
    Booking is live: the panel states how payment is held and released. */
-
-type Credential = { kind: string; licenseClass?: string; expiresAt?: string; verified?: boolean };
-type Profile = {
-  id: string;
-  displayName: string;
-  roles: string[];
-  homePort: string;
-  regions: string[];
-  yearsExperience: number;
-  fisheries: string[];
-  vesselExperience: string[];
-  dayRateUsd: number;
-  halfDayRateUsd?: number;
-  tournamentRateUsd?: number;
-  bio: string;
-  credentials: Credential[];
-  availability: { date: string; status: string }[];
-  stats: { tripsCompleted: number };
-};
-
-const profiles = seed.profiles as unknown as Profile[];
 
 const ROLE_LABELS: Record<string, string> = {
   MATE: "Mate",
@@ -64,17 +41,16 @@ function fmtDate(iso: string) {
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const crew = profiles.find((p) => p.id === id);
-  return { title: crew ? `${crew.displayName} — DECKBOOK Registry` : "DECKBOOK" };
+  const crew = await getProfile(id);
+  return { title: crew?.bookable ? `${crew.displayName} — DECKBOOK Registry` : "DECKBOOK" };
 }
 
 export default async function CrewProfile({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const index = profiles.findIndex((p) => p.id === id);
-  if (index === -1) notFound();
-  // Same calendar roll as the board (lib/rolling-availability.ts), anchored on the
-  // whole seed's start so this page and the board always show the same dates.
-  const [crew] = rollAvailability([profiles[index]], todayInFishery(), seedWindowStart);
+  // Real listings and (while switched on) seed profiles, one shape — crew-registry.ts.
+  // An unpublished or taken-down listing has no public page.
+  const crew = await getProfile(id);
+  if (!crew || !crew.bookable) notFound();
 
   const dbCredentials = await credentialsForProfile(crew.id);
   const credentials = dbCredentials ?? crew.credentials;
@@ -92,7 +68,7 @@ export default async function CrewProfile({ params }: { params: Promise<{ id: st
             {/* No ordinals in the board world (M-2/P-4): port furniture only, never a number */}
             <span className="eyebrow">
               {crew.homePort.toUpperCase()}
-              {listingsSynthetic ? " · SYNTHETIC PROFILE" : ""}
+              {crew.synthetic ? " · SYNTHETIC PROFILE" : ""}
             </span>
             {verified && <VerifiedSeal />}
           </div>

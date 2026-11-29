@@ -34,5 +34,5 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     boatName = boat?.name ?? "Boat";
   }
 
-  return Response.json({ booking: toBookingDetail(b, role, boatName, availableEvents) });
+  return Response.json({ booking: await toBookingDetail(b, role, boatName, availableEvents) });
 }

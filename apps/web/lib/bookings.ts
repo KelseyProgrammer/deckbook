@@ -11,28 +11,28 @@ import {
 } from "@deckbook/types";
 import { releaseCrewPayout } from "@deckbook/payments";
 import { auth } from "./auth";
-import seed from "../data/seed-crew.json";
+import { getProfile } from "./crew-registry";
 
 /* Booking flow data layer (docs/BOOKING_BRIEF.md). A booking has exactly two
    parties — the boat account that requested it and the crew account that has
-   claimed the registry profile (demo bridge for the crew-identity gap). Only
+   drives the crew profile (its own listing, or a claimed seed profile). Only
    those two ever load the ledger. */
 
-export type SeedProfile = CrewRates & {
+/** What the booking flow needs to know about a crew profile. */
+export type BookingCrewProfile = CrewRates & {
   id: string;
   displayName: string;
   homePort: string;
   roles: string[];
+  /** False for an unpublished or taken-down listing: existing bookings still
+      resolve its name, but no new request may be sent to it. */
+  bookable: boolean;
 };
 
-const profiles = (seed as { profiles: SeedProfile[] }).profiles;
-
-export function crewProfileById(id: string): SeedProfile | null {
-  return profiles.find((p) => p.id === id) ?? null;
-}
-
-export function allSeedProfiles(): SeedProfile[] {
-  return profiles;
+/** A crew profile by id, from either source (real listing or seed) — crew-registry.ts.
+    Any state: the parties to an existing booking must always be able to load it. */
+export async function crewProfileById(id: string): Promise<BookingCrewProfile | null> {
+  return getProfile(id);
 }
 
 export async function sessionUser() {
@@ -42,7 +42,7 @@ export async function sessionUser() {
 
 export type PartyRole = "BOAT" | "CREW";
 
-/** The crew profile this user drives, if any (demo claim). */
+/** The crew profile this user drives, if any (own listing or seed claim). */
 export async function claimedProfileId(userId: string): Promise<string | null> {
   const claim = await prisma.crewProfileClaim.findUnique({ where: { userId } });
   return claim?.profileId ?? null;

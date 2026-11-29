@@ -30,8 +30,8 @@ export async function GET() {
     boatNameById = Object.fromEntries(users.map((u) => [u.id, u.name]));
   }
 
-  const summaries = bookings.map((b) =>
-    toBookingSummary(b, role, boatNameById[b.boatUserId] ?? "Boat"),
+  const summaries = await Promise.all(
+    bookings.map((b) => toBookingSummary(b, role, boatNameById[b.boatUserId] ?? "Boat")),
   );
   return Response.json({ bookings: summaries });
 }

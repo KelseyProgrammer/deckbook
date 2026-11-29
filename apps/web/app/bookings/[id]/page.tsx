@@ -74,7 +74,7 @@ export default async function VoyageLedger({
   if (!role) notFound(); // not a party — the ledger does not exist for you
   booking = await withElapsedWindow(booking);
 
-  const crew = crewProfileById(booking.crewProfileId);
+  const crew = await crewProfileById(booking.crewProfileId);
   if (!crew) notFound();
   // The boat account may have been deleted since (SOW v2 A1): the booking is a kept
   // financial record, so the ledger still opens for the crew member — same "Boat"

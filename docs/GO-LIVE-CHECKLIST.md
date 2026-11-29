@@ -67,7 +67,7 @@ date, a Stripe id). "Dev" is the developer; "Client" is DECKBOOK LLC.
 | ☐ | Error monitoring live and a test error received | Dev | | |
 | ☐ | Uptime alerting live and a test alert received | Dev | | |
 | ☐ | Support contact wired into web and mobile | Dev | | |
-| ☐ | Synthetic seed profiles, demo accounts, `e2e-*` and `probe-*` accounts and their bookings removed from production | Dev | | |
+| ☐ | Synthetic seed profiles switched off (`DECKBOOK_SEED_LISTINGS=off` on production); demo accounts, `e2e-*` and `probe-*` accounts and their bookings removed from production | Dev | | |
 | ☐ | Demo passwords that appear in scripts and docs no longer open any production account | Dev | | |
 | ☐ | Credential documents stored in a client-owned private bucket; an object URL without a signature is refused | Dev | | |
 | ☐ | Test-mode credential documents removed from the production bucket (orphan sweep, dry-run first) | Dev | | |

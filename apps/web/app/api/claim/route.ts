@@ -1,11 +1,13 @@
 import { headers } from "next/headers";
 import { prisma } from "@deckbook/db";
 import { auth } from "../../../lib/auth";
-import seed from "../../../data/seed-crew.json";
+import { seedProfileIds } from "../../../lib/crew-registry";
 
 export const dynamic = "force-dynamic";
 
-const PROFILE_IDS = new Set((seed as { profiles: { id: string }[] }).profiles.map((p) => p.id));
+/* Takes over a SEED profile — the demo bridge. Real crew create their own listing
+   (POST /api/listing); this route answers 404 for everything once seed listings are
+   switched off. */
 
 export async function POST(req: Request) {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -16,7 +18,7 @@ export async function POST(req: Request) {
   }
 
   const { profileId } = (await req.json().catch(() => ({}))) as { profileId?: string };
-  if (!profileId || !PROFILE_IDS.has(profileId)) {
+  if (!profileId || !seedProfileIds().has(profileId)) {
     return Response.json({ error: "Unknown profile." }, { status: 404 });
   }
 
