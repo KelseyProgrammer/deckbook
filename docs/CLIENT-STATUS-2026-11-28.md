@@ -65,7 +65,8 @@ None of these are in the signed SOW, so I won't start any of them without your s
 
 1. **Real crew listings.** This one blocks launch. Today the directory is 25 sample profiles, and a
    crew member can only take over one of those. Once the samples are removed there's no way for a
-   real person to list themselves. I'll send a quote.
+   real person to list themselves. I'll send a short addendum that adds this to our agreement at
+   no extra cost; it just needs your signature before I start.
 2. **Automatic payout release.** Right now a payout goes out when someone opens the booking after
    the 48-hour window, not on a timer. It's a small fix that I'd recommend doing with the
    live-payments work.
@@ -91,4 +92,4 @@ Chris
 > link + support contact, the attorney-approved legal docs, your written go-ahead for live payments,
 > refund amounts + fee, admin emails, and company-owned accounts for the transfer. Biggest open
 > question: there's no way yet for real crew to list themselves, which blocks launch. I'll send a
-> quote. Full details by email.
+> short addendum to add that at no extra cost. Full details by email.
