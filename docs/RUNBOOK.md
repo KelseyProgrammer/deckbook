@@ -154,6 +154,8 @@ to reconcile with Stripe after a restore (§4).
 | Sign-in fails with "Invalid origin" | Site address vs `BETTER_AUTH_URL` and the trusted origins | Correct the variable or the list; redeploy |
 | Boat paid but booking still shows "Accepted" | Stripe → Developers → Webhooks: failed deliveries to `/api/stripe/webhook` | Fix the cause (usually the signing secret), then resend the event from Stripe. The webhook is the only thing that marks funds held |
 | Payout not released after 48 hours | Has anyone opened the booking? Is the crew member's transfers capability active in Stripe? Is a refund on record? | Open the booking page; finish Stripe onboarding; a refunded booking never pays out |
+| A cancellation fails with "The booking changed — refresh" | Two people cancelled the same booking at the same moment with different outcomes | Refresh; the first one won and its refund stands. Nothing was refunded twice |
+| Logs show "more was already refunded than … calls for" | An earlier cancellation attempt refunded more than the final outcome's tier | Nothing is taken back automatically. Compare the booking with its refunds in Stripe; the client decides whether to pursue the difference |
 | Payment taken twice, or after a cancellation | Stripe payment list for the booking | The webhook refunds orphaned payments automatically; confirm the refund exists in Stripe |
 | Credential upload fails | Browser console for a blocked cross-origin request; `S3_*` variables | Add the site address to the bucket's CORS origins (`docs/STORAGE-SWAP.md`) |
 | Mobile app cannot reach the API | The API host baked into the build | Keep the old host answering, or ship a new build |
