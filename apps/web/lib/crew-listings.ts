@@ -131,6 +131,43 @@ export function isPublicListing(l: Pick<CrewListing, "published" | "unlistedByAd
 
 type BookingDays = { state: string; dates: unknown };
 
+/** The owner's own view of their listing: every editable field, their two switches
+    and their calendar. Never the owner id or internal timestamps. */
+export function toOwnerView(l: CrewListing, bookings: BookingDays[], today: string) {
+  const availability = derivedAvailability(l.openDates, bookings, today);
+  return {
+    id: l.id,
+    displayName: l.displayName,
+    roles: l.roles,
+    homePort: l.homePort,
+    regions: l.regions,
+    yearsExperience: l.yearsExperience,
+    fisheries: l.fisheries,
+    vesselExperience: l.vesselExperience,
+    dayRateUsd: l.dayRateUsd,
+    halfDayRateUsd: l.halfDayRateUsd,
+    tournamentRateUsd: l.tournamentRateUsd,
+    bio: l.bio,
+    published: l.published,
+    takenDown: l.unlistedByAdminAt !== null,
+    onBoard: isPublicListing(l),
+    openDates: l.openDates.filter((d) => d >= today).sort(),
+    bookedDates: availability.filter((a) => a.status === "BOOKED").map((a) => a.date),
+  };
+}
+export type OwnerListingView = ReturnType<typeof toOwnerView>;
+
+/** Load the caller's listing as the owner view, or null. */
+export async function ownListingView(userId: string, today: string): Promise<OwnerListingView | null> {
+  const listing = await ownListing(userId);
+  if (!listing) return null;
+  const bookings = await prisma.booking.findMany({
+    where: { crewProfileId: listing.id },
+    select: { state: true, dates: true },
+  });
+  return toOwnerView(listing, bookings, today);
+}
+
 /** A booking holds its days once the crew member has accepted it, until it is cancelled. */
 const holdsDays = (state: string) => state !== "REQUESTED" && !state.startsWith("CANCELLED");
 

@@ -14,6 +14,7 @@ const seams = vi.hoisted(() => {
     prisma: {
       crewListing: { findUnique: vi.fn(), update: vi.fn() },
       crewProfileClaim: { findUnique: vi.fn() },
+      booking: { findMany: vi.fn() },
       $transaction: vi.fn(async (fn: (t: typeof tx) => Promise<unknown>) => fn(tx)),
     },
   };
@@ -27,6 +28,7 @@ import {
   createListing,
   derivedAvailability,
   isPublicListing,
+  ownListingView,
   setOpenDates,
   setPublished,
   toBoardProfile,
@@ -62,6 +64,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   seams.prisma.crewProfileClaim.findUnique.mockResolvedValue(null);
   seams.prisma.crewListing.findUnique.mockResolvedValue(null);
+  seams.prisma.booking.findMany.mockResolvedValue([]);
   seams.prisma.crewListing.update.mockImplementation(async ({ data }) => row(data));
   seams.prisma.$transaction.mockImplementation(async (fn) => fn(seams.tx));
   seams.tx.crewListing.create.mockImplementation(async ({ data }) => row(data));
@@ -249,6 +252,49 @@ describe("toBoardProfile", () => {
     ]);
     for (const key of ["ownerUserId", "published", "unlistedByAdminAt", "openDates"]) {
       expect(key in p, key).toBe(false);
+    }
+  });
+});
+
+describe("ownListingView — what the owner's screens load", () => {
+  it("is null without a listing", async () => {
+    expect(await ownListingView("u-crew", "2026-12-01")).toBeNull();
+  });
+
+  it("carries the editable fields, the crew's own switches and their calendar", async () => {
+    seams.prisma.crewListing.findUnique.mockResolvedValue(
+      row({ openDates: ["2026-11-20", "2026-12-02", "2026-12-03"], published: false }),
+    );
+    seams.prisma.booking.findMany.mockResolvedValue([
+      { state: "ACCEPTED", dates: ["2026-12-03"] },
+      { state: "CANCELLED_BOAT", dates: ["2026-12-04"] },
+    ]);
+    const v = await ownListingView("u-crew", "2026-12-01");
+    expect(v).toMatchObject({
+      id: "p-1",
+      displayName: "Sam Rivera",
+      dayRateUsd: 350,
+      halfDayRateUsd: null,
+      tournamentRateUsd: 900,
+      published: false,
+      takenDown: false,
+      onBoard: false,
+      openDates: ["2026-12-02", "2026-12-03"], // past days dropped
+      bookedDates: ["2026-12-03"],
+    });
+    expect(seams.prisma.booking.findMany).toHaveBeenCalledWith({
+      where: { crewProfileId: "p-1" },
+      select: { state: true, dates: true },
+    });
+  });
+
+  it("says when an admin has taken the listing down, without the timestamp or owner id", async () => {
+    seams.prisma.crewListing.findUnique.mockResolvedValue(row({ unlistedByAdminAt: new Date() }));
+    const v = (await ownListingView("u-crew", "2026-12-01")) as Record<string, unknown>;
+    expect(v.takenDown).toBe(true);
+    expect(v.onBoard).toBe(false);
+    for (const key of ["unlistedByAdminAt", "ownerUserId", "createdAt", "updatedAt"]) {
+      expect(key in v, key).toBe(false);
     }
   });
 });
