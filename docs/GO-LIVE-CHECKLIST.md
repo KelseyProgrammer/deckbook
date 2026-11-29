@@ -41,7 +41,7 @@ date, a Stripe id). "Dev" is the developer; "Client" is DECKBOOK LLC.
 | ☐ | `STRIPE_LIVE_MODE=confirmed` set on production only, and only after the written confirmation in Section 1 — live keys are refused without it | Dev | | |
 | ☐ | No "synthetic" or "test mode" label showing on the home page, footer or a profile (they are derived from the seed registry and the publishable key, so this confirms both really changed; stale demo wording was removed 11/28/2026) | Dev | | |
 | ☐ | One crew member completes live Stripe onboarding; transfers capability active | Dev + Client | | |
-| ☐ | One live booking: funds held → trip complete → 48-hour window → payout, visible in the client's Stripe account | Dev + Client | | |
+| ☐ | One live booking: funds held → trip complete → 48-hour window → payout, visible in the client's Stripe account, using a small real amount funded by the client (SOW §2.i B1) | Dev + Client | | |
 | ☐ | One live refund completes, visible in the client's Stripe account | Dev + Client | | |
 | ☐ | Refund idempotency reviewed against the final tiers (today's key is only safe while every tier is a full refund) | Dev | | |
 
@@ -96,6 +96,7 @@ date, a Stripe id). "Dev" is the developer; "Client" is DECKBOOK LLC.
 | ☐ | Encryption declaration (HTTPS and system keychain only) and privacy-manifest data-collection entries confirmed against the privacy policy | Client | | |
 | ☐ | Production Android build in Play closed testing; date-picker Cancel checked on a device | Dev | | |
 | ☐ | Store listings, privacy labels, Data safety form, reviewer account and notes approved by the client | Dev + Client | | |
+| ☐ | App submitted to both stores; responses and resubmissions for up to 3 review rounds per store (SOW §2.i A5) | Dev | | |
 | ☐ | Part B accepted before either store listing is released to the public (SOW §2.i sequencing), unless the client directs otherwise in writing | Client | | |
 
 ## 7. Sign-off

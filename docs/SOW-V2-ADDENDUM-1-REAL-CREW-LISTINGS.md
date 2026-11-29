@@ -2,7 +2,8 @@
 
 > **DRAFT 11/28/2026 — not sent, not signed.** Prepared by Ament Home & Tech
 > Services, LLC for DECKBOOK LLC under SOW v2 Section 5.iii. No work on this scope begins until
-> both parties sign. Tracked as scope decision 1 in `docs/SOW-V2-AUDIT.md`.
+> both parties sign. Tracked as scope decision 1 in `docs/SOW-V2-AUDIT.md`. The signed SOW v2 is
+> the source of truth for every price and term; this addendum adds scope and changes no fee.
 
 ## 1. Why this is needed
 
@@ -59,12 +60,12 @@ Delivered through the existing repository. Accepted when:
 
 Review period and warranty are as in SOW v2 Section 4.
 
-## 6. Fee and payment
+## 6. Fee
 
-Fixed fee: **$1,600** total, plus applicable taxes. The fee does not vary with actual hours.
-Third-party costs remain billed directly to DECKBOOK under SOW v2 Section 7.iv.
-
-Payment schedule: to be set by Developer.
+**No additional fee.** This work is performed within the fixed fees already agreed in SOW v2
+Section 7.i (Part A $1,000 + Part B $700 = **$1,700 total**). The total owed under SOW v2 does not
+change, and the SOW v2 payment schedule (Section 7.ii) applies as written. Third-party costs remain
+billed directly to DECKBOOK under SOW v2 Section 7.iv.
 
 ## 7. Timing
 
