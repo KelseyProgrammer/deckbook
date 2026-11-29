@@ -14,6 +14,8 @@ export {
   releaseCrewPayout,
 } from "./booking-payment";
 export type { CheckoutInput, CheckoutUrls } from "./booking-payment";
+export { isRefundRace, planCancelRefund, refundBookingToTarget } from "./cancel-refund";
+export type { CancelRefundResult, RefundPlan } from "./cancel-refund";
 export { verifyStripeEvent } from "./webhook";
 export { stripeKeyMode, stripeKeyModeProblem } from "./key-mode.mjs";
 export { CANCEL_STATES, REFUND_TIERS, isCancelState, refundCentsFor } from "./refund-tiers";

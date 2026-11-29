@@ -43,7 +43,8 @@ date, a Stripe id). "Dev" is the developer; "Client" is DECKBOOK LLC.
 | ☐ | One crew member completes live Stripe onboarding; transfers capability active | Dev + Client | | |
 | ☐ | One live booking: funds held → trip complete → 48-hour window → payout, visible in the client's Stripe account, using a small real amount funded by the client (SOW §2.i B1) | Dev + Client | | |
 | ☐ | One live refund completes, visible in the client's Stripe account | Dev + Client | | |
-| ☐ | Refund idempotency reviewed against the final tiers (today's key is only safe while every tier is a full refund) | Dev | | |
+| ☐ | Refund handling is safe for partial tiers (done 11/29/2026, checked against Stripe test mode) | Dev | | |
+| ☐ | Decision on what happens to the part of a payment a partial refund tier does not return (to the crew member, kept by the platform, or split) — nothing in the product moves that money today | Client | | |
 
 ## 3. Legal documents in the product (B2)
 

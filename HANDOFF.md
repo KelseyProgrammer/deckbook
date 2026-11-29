@@ -232,7 +232,9 @@
   `/api/stripe/webhook` is the source of truth for ACCEPTED→ESCROW_FUNDED (sig check, paid-status
   guard, amount guard, CAS write, and auto-refund of orphaned paid sessions — duplicate-tab
   payments and pay-vs-cancel races refund themselves). Cancellations refund-first
-  (`REFUND_TIERS` placeholder 1.0, G-1) with a `cancel-refund-<bookingId>` idempotency key;
+  (`REFUND_TIERS` placeholder 1.0, G-1) with a `cancel-refund-<bookingId>` idempotency key
+  (replaced 11/29/2026 by `packages/payments/src/cancel-refund.ts`, which reads Stripe's
+  refunds and tops up to the tier amount — safe for partial tiers);
   payout releases lazily on read in `withElapsedWindow`, blocked while a refund is on record.
   **Payout exactly-once = `source_transaction` (ties the transfer to the booking's charge) +
   a `transfer_group` existence check + the `stripeTransferId` null-check** — NOT a static

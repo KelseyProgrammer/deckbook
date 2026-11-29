@@ -9,17 +9,26 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const seams = vi.hoisted(() => ({
   partyRoleFor: vi.fn(),
   prisma: { booking: { findUnique: vi.fn(), update: vi.fn(), updateMany: vi.fn() } },
-  refundBookingPayment: vi.fn(),
+  refundBookingToTarget: vi.fn(),
+  // null = use the real tier config (all 100% today); a number = pretend the
+  // client has set a partial tier, to prove the path is safe before they do.
+  tierOverride: null as number | null,
 }));
 
 vi.mock("server-only", () => ({}));
 vi.mock("@deckbook/db", () => ({ prisma: seams.prisma }));
 vi.mock("./bookings", () => ({ partyRoleFor: seams.partyRoleFor }));
-// Keep isCancelState / refundCentsFor real (importOriginal); only stub the Stripe call.
-vi.mock("@deckbook/payments", async (importOriginal) => ({
-  ...(await importOriginal<object>()),
-  refundBookingPayment: seams.refundBookingPayment,
-}));
+// Keep isCancelState / isRefundRace / refundCentsFor real (importOriginal); stub the
+// Stripe call, and let a test stand in a partial tier.
+vi.mock("@deckbook/payments", async (importOriginal) => {
+  const real = await importOriginal<typeof import("@deckbook/payments")>();
+  return {
+    ...real,
+    refundBookingToTarget: seams.refundBookingToTarget,
+    refundCentsFor: (target: Parameters<typeof real.refundCentsFor>[0], total: number) =>
+      seams.tierOverride === null ? real.refundCentsFor(target, total) : Math.round(total * seams.tierOverride),
+  };
+});
 
 import { applyBookingEvent, availableEventsFor } from "./booking-events";
 
@@ -39,14 +48,18 @@ beforeEach(() => {
   seams.partyRoleFor.mockResolvedValue("BOAT");
   seams.prisma.booking.update.mockResolvedValue({});
   seams.prisma.booking.updateMany.mockResolvedValue({ count: 1 });
-  seams.refundBookingPayment.mockResolvedValue("re_1");
+  seams.tierOverride = null;
+  seams.refundBookingToTarget.mockResolvedValue({
+    refundId: "re_1", refundedNowCents: 11200, alreadyCents: 0, overRefunded: false,
+  });
+  vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
 describe("applyBookingEvent cancellation refunds", () => {
   it("weather cancel from funded: 100% refund first, then transition with refund id stored", async () => {
     seams.prisma.booking.findUnique.mockResolvedValue({ ...FUNDED });
     const r = await applyBookingEvent("boat1", "b1", "CANCEL_WEATHER");
-    expect(seams.refundBookingPayment).toHaveBeenCalledWith("pi_1", 11200, "cancel-refund-b1");
+    expect(seams.refundBookingToTarget).toHaveBeenCalledWith("pi_1", 11200, "b1");
     expect(seams.prisma.booking.updateMany).toHaveBeenCalledWith({
       where: { id: "b1", state: "ESCROW_FUNDED" },
       data: expect.objectContaining({ state: "CANCELLED_WEATHER", stripeRefundId: "re_1" }),
@@ -56,7 +69,7 @@ describe("applyBookingEvent cancellation refunds", () => {
 
   it("failed refund: applyBookingEvent rejects and the state never changes", async () => {
     seams.prisma.booking.findUnique.mockResolvedValue({ ...FUNDED });
-    seams.refundBookingPayment.mockRejectedValue(new Error("stripe down"));
+    seams.refundBookingToTarget.mockRejectedValue(new Error("stripe down"));
     await expect(applyBookingEvent("boat1", "b1", "CANCEL_WEATHER")).rejects.toThrow("stripe down");
     expect(seams.prisma.booking.updateMany).not.toHaveBeenCalled();
   });
@@ -68,7 +81,7 @@ describe("applyBookingEvent cancellation refunds", () => {
       stripePaymentIntentId: null,
     });
     const r = await applyBookingEvent("boat1", "b1", "CANCEL_BOAT");
-    expect(seams.refundBookingPayment).not.toHaveBeenCalled();
+    expect(seams.refundBookingToTarget).not.toHaveBeenCalled();
     expect(seams.prisma.booking.updateMany).toHaveBeenCalledWith(
       expect.objectContaining({ where: { id: "b1", state: "ACCEPTED" } })
     );
@@ -78,7 +91,7 @@ describe("applyBookingEvent cancellation refunds", () => {
   it("already-refunded booking never double-refunds", async () => {
     seams.prisma.booking.findUnique.mockResolvedValue({ ...FUNDED, stripeRefundId: "re_0" });
     await applyBookingEvent("boat1", "b1", "CANCEL_WEATHER");
-    expect(seams.refundBookingPayment).not.toHaveBeenCalled();
+    expect(seams.refundBookingToTarget).not.toHaveBeenCalled();
     expect(seams.prisma.booking.updateMany).toHaveBeenCalledWith({
       where: { id: "b1", state: "ESCROW_FUNDED" },
       data: expect.not.objectContaining({ stripeRefundId: expect.anything() }),
@@ -89,12 +102,67 @@ describe("applyBookingEvent cancellation refunds", () => {
     seams.prisma.booking.findUnique.mockResolvedValue({ ...FUNDED });
     seams.prisma.booking.updateMany.mockResolvedValue({ count: 0 });
     const r = await applyBookingEvent("boat1", "b1", "CANCEL_WEATHER");
-    expect(seams.refundBookingPayment).toHaveBeenCalledOnce();
+    expect(seams.refundBookingToTarget).toHaveBeenCalledOnce();
     expect(seams.prisma.booking.update).toHaveBeenCalledWith({
       where: { id: "b1" },
       data: { stripeRefundId: "re_1" },
     });
     expect(r).toEqual({ ok: false, status: 409, error: expect.any(String) });
+  });
+
+  // ---- partial refund tiers (SOW v2 B2): safe before the client sets them ----
+
+  it("a partial tier refunds exactly that share of the total", async () => {
+    seams.tierOverride = 0.5;
+    seams.prisma.booking.findUnique.mockResolvedValue({ ...FUNDED });
+    await applyBookingEvent("boat1", "b1", "CANCEL_BOAT");
+    expect(seams.refundBookingToTarget).toHaveBeenCalledWith("pi_1", 5600, "b1");
+  });
+
+  it("a zero tier still checks Stripe, so an earlier refund is never left unrecorded", async () => {
+    seams.tierOverride = 0;
+    seams.prisma.booking.findUnique.mockResolvedValue({ ...FUNDED });
+    seams.refundBookingToTarget.mockResolvedValue({ refundId: null, refundedNowCents: 0, alreadyCents: 0, overRefunded: false });
+    const r = await applyBookingEvent("boat1", "b1", "CANCEL_BOAT");
+    expect(seams.refundBookingToTarget).toHaveBeenCalledWith("pi_1", 0, "b1");
+    expect(seams.prisma.booking.updateMany).toHaveBeenCalledWith({
+      where: { id: "b1", state: "ESCROW_FUNDED" },
+      data: expect.not.objectContaining({ stripeRefundId: expect.anything() }),
+    });
+    expect(r).toEqual({ ok: true, state: "CANCELLED_BOAT" });
+  });
+
+  it("a refund from an earlier lost attempt is adopted and recorded, not repeated", async () => {
+    seams.tierOverride = 0.5;
+    seams.prisma.booking.findUnique.mockResolvedValue({ ...FUNDED });
+    seams.refundBookingToTarget.mockResolvedValue({ refundId: "re_old", refundedNowCents: 0, alreadyCents: 5600, overRefunded: false });
+    const r = await applyBookingEvent("boat1", "b1", "CANCEL_BOAT");
+    expect(seams.prisma.booking.updateMany).toHaveBeenCalledWith({
+      where: { id: "b1", state: "ESCROW_FUNDED" },
+      data: expect.objectContaining({ state: "CANCELLED_BOAT", stripeRefundId: "re_old" }),
+    });
+    expect(r).toEqual({ ok: true, state: "CANCELLED_BOAT" });
+  });
+
+  it("more already refunded than this outcome calls for: completes, and flags it for the operator without amounts or names", async () => {
+    seams.tierOverride = 0.5;
+    seams.prisma.booking.findUnique.mockResolvedValue({ ...FUNDED });
+    seams.refundBookingToTarget.mockResolvedValue({ refundId: "re_big", refundedNowCents: 0, alreadyCents: 11200, overRefunded: true });
+    const r = await applyBookingEvent("boat1", "b1", "CANCEL_BOAT");
+    expect(r).toEqual({ ok: true, state: "CANCELLED_BOAT" });
+    const logged = (console.error as unknown as { mock: { calls: unknown[][] } }).mock.calls.flat().join(" ");
+    expect(logged).toContain("b1");
+    expect(logged).toMatch(/more was already refunded/);
+    expect(logged).not.toMatch(/11200|5600/);
+  });
+
+  it("two different cancellations racing: the loser is told the booking changed, and writes nothing", async () => {
+    seams.prisma.booking.findUnique.mockResolvedValue({ ...FUNDED });
+    seams.refundBookingToTarget.mockRejectedValue(Object.assign(new Error("keys"), { type: "StripeIdempotencyError" }));
+    const r = await applyBookingEvent("boat1", "b1", "CANCEL_WEATHER");
+    expect(r).toEqual({ ok: false, status: 409, error: "The booking changed — refresh." });
+    expect(seams.prisma.booking.updateMany).not.toHaveBeenCalled();
+    expect(seams.prisma.booking.update).not.toHaveBeenCalled();
   });
 
   it("non-refund event losing the CAS is a plain stale no-op returning 409", async () => {

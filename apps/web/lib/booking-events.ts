@@ -1,6 +1,6 @@
 import "server-only";
 import { prisma } from "@deckbook/db";
-import { isCancelState, refundBookingPayment, refundCentsFor } from "@deckbook/payments";
+import { isCancelState, isRefundRace, refundBookingToTarget, refundCentsFor } from "@deckbook/payments";
 import { canTransition, transition, type BookingEvent, type BookingState } from "@deckbook/types";
 import { partyRoleFor, type PartyRole } from "./bookings";
 
@@ -69,15 +69,29 @@ export async function applyBookingEvent(
 
   if (isCancelState(next) || next === "PAID_OUT") data.closedAt = new Date();
 
-  // Refund first, transition second (G-1 tiers are placeholder config): a failed
-  // refund throws out of here, leaving state unchanged and the cancel retryable.
+  // Refund first, transition second: a failed refund throws out of here, leaving
+  // state unchanged and the cancel retryable. The amount is whatever the tier config
+  // gives for this outcome (policy, set by the client — refund-tiers.ts); the
+  // mechanics are safe for any tier, not only 100% (payments/cancel-refund.ts):
+  // Stripe's own record of the payment's refunds decides how much more to refund,
+  // so a retry never refunds twice and never gets stuck behind an earlier attempt.
+  // Called even when the target is zero, so a refund from an earlier lost attempt is
+  // still found and recorded.
   if (isCancelState(next) && booking.stripePaymentIntentId && !booking.stripeRefundId) {
-    const refundCents = refundCentsFor(next, booking.rateCents + booking.feeCents);
-    if (refundCents > 0) {
-      // Idempotency key is amount/target-agnostic: safe while all tiers are 1.0 —
-      // revisit if tiers ever diverge from a full refund.
-      data.stripeRefundId = await refundBookingPayment(
-        booking.stripePaymentIntentId, refundCents, `cancel-refund-${booking.id}`,
+    const targetCents = refundCentsFor(next, booking.rateCents + booking.feeCents);
+    let refund;
+    try {
+      refund = await refundBookingToTarget(booking.stripePaymentIntentId, targetCents, booking.id);
+    } catch (err) {
+      // Another cancellation of this booking, for a different amount, got there first.
+      if (isRefundRace(err)) return { ok: false, status: 409, error: "The booking changed — refresh." };
+      throw err;
+    }
+    if (refund.refundId) data.stripeRefundId = refund.refundId;
+    if (refund.overRefunded) {
+      // Nothing is taken back automatically. Ids only — no amounts, names or emails (D-1).
+      console.error(
+        `booking ${bookingId}: more was already refunded than ${next} calls for (refund ${refund.refundId}) — operator follow-up`,
       );
     }
   }
