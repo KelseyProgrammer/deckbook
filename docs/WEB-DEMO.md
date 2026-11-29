@@ -1,6 +1,6 @@
 # Web demo — shipping the Expo build as a shareable link
 
-> **Live:** https://deckbook-demo.vercel.app (first deployed 2026-10-01, redeployed under the DECKBOOK name 2026-11-16 and with the new logo 2026-11-17, via the recipe
+> **Live:** https://deckbook-demo.vercel.app (first deployed 2026-10-01, redeployed under the DECKBOOK name 2026-11-16, with the new logo 2026-11-17, and on 2026-11-29 with account deletion, crew listings and the sign-up agreement checkbox; that deploy also made every screen open directly by its address — see step 2), via the recipe
 > below; Vercel project `deckbook-demo`, git auto-deploy deliberately disconnected —
 > redeploys are CLI-only, re-export then `vercel deploy --prod` from `apps/mobile/dist`).
 
@@ -28,7 +28,8 @@ web bundle up as a **second** Vercel project that proxies its own `/api/*` to it
 
    ```bash
    cd apps/mobile
-   EXPO_PUBLIC_API_URL=https://<DEMO_HOST> npx expo export --platform web --output-dir dist
+   EXPO_PUBLIC_API_URL=https://<DEMO_HOST> EXPO_PUBLIC_WEB_URL=https://deckbook-web.vercel.app \
+     npx expo export --platform web --clear --output-dir dist
    ```
 
    > ⚠️ **Add `--clear` whenever the API URL changes (found 11/29/2026).** Metro caches
@@ -38,6 +39,14 @@ web bundle up as a **second** Vercel project that proxies its own `/api/*` to it
    > fresh bundle (slow, several minutes). The grep check below catches it either way.
 
    Use the final demo hostname for `<DEMO_HOST>` (e.g. `deckbook-demo.vercel.app`).
+   `EXPO_PUBLIC_WEB_URL` is where links to web-only pages go (the legal documents at
+   `/legal/...`); the demo host does not serve those, the live site does.
+
+   Safer than exporting straight into `dist/`: export to a scratch folder with
+   `--output-dir /tmp/deckbook-demo-build`, copy `vercel.json`, `.vercelignore` and `.vercel/`
+   into it from the current `dist/`, verify it, and only then swap it in. The live demo's
+   folder stays intact until the new build is known good. On an 8 GB machine run the export
+   with nothing else heavy running (no `next dev`), or it stalls.
    All API/auth calls then go to `<DEMO_HOST>/api/*`, which the rewrite forwards.
 
    > ⚠️ **INCIDENT 10/8/2026 — never bake the audit-proxy URL.** The 10/1 deploy was
@@ -46,18 +55,28 @@ web bundle up as a **second** Vercel project that proxies its own `/api/*` to it
    > session check and sign-in dead — for everyone except the builder's machine while
    > the proxy ran, which is why the 10/1 "verified" pass missed it. Verify the bake
    > before deploying: `grep -ro 'localhost:9100\|localhost:3000' dist/_expo` must
-   > come back empty, and the only host in the bundle must be `<DEMO_HOST>`.
+   > come back empty, and the only hosts in the bundle must be `<DEMO_HOST>` and the live
+   > site (`deckbook-web.vercel.app`, from `EXPO_PUBLIC_WEB_URL`).
 
 2. **Add `apps/mobile/dist/vercel.json`** so the static host proxies the API and
    serves the SPA:
 
    ```json
    {
+     "cleanUrls": true,
      "rewrites": [
-       { "source": "/api/:path*", "destination": "https://deckbook-web.vercel.app/api/:path*" }
+       { "source": "/api/:path*", "destination": "https://deckbook-web.vercel.app/api/:path*" },
+       { "source": "/crew/:id", "destination": "/crew/[id]" },
+       { "source": "/bookings/:id", "destination": "/bookings/[id]" }
      ]
    }
    ```
+
+   `cleanUrls` and the two page rules were added 11/29/2026. Before them only `/` answered:
+   the export writes `account.html`, `crew/[id].html` and so on, so refreshing any screen
+   but the board, or opening a shared link, returned Vercel's 404 — the app only worked if
+   you entered at `/` and never reloaded. Any new dynamic screen (`something/[id]`) needs
+   its own rule here.
 
    **Also add `apps/mobile/dist/.vercelignore`** containing exactly:
 
@@ -80,7 +99,10 @@ web bundle up as a **second** Vercel project that proxies its own `/api/*` to it
    cd apps/mobile/dist && vercel deploy --prod
    ```
 
-   After deploying, smoke-test from a clean browser (not just curl — curl ignores
+   After deploying, wait about 20 seconds (new routing takes a moment to reach every
+   edge), then check each screen answers by its own address: `/account`, `/sign-in`,
+   `/sign-up`, `/listing`, `/bookings`, `/crew/<an id>` must be 200, an unknown path 404.
+   Then smoke-test from a clean browser (not just curl — curl ignores
    CORS and doesn't execute the bundle): the board must render crew rows, and
    `https://<DEMO_HOST>/assets/.../Oswald_700Bold.<hash>.ttf` must return 200.
 
