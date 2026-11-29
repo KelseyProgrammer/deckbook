@@ -784,3 +784,19 @@ label.listing__day { cursor: pointer; }
 .adminlist__links { font-size: 14px; }
 .adminlist__links a { color: var(--brass-text); }
 .adminlist__acts button { cursor: pointer; background: transparent; }
+
+
+/* ---------- legal documents (SOW v2 B2): the client's text, laid out plainly ---------- */
+.legal { padding: var(--s-7) 0 var(--s-8); }
+.legal__doc { max-width: var(--measure); }
+.legal__title {
+  font-family: var(--font-display); font-weight: 500; font-size: 32px; text-transform: uppercase;
+  letter-spacing: 0.01em; margin: var(--s-2) 0 var(--s-5); color: var(--ink);
+}
+.legal__h { font-family: var(--font-body); font-weight: 600; font-size: 18px; margin: var(--s-6) 0 var(--s-2); color: var(--ink); }
+.legal__h--sub { font-size: 16px; margin-top: var(--s-5); }
+.legal__p { font-size: 15px; line-height: 1.65; color: var(--ink); margin: 0 0 var(--s-4); white-space: pre-line; }
+.footer__docs { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); margin: var(--s-4) 0 0; }
+.footer__docs a { font-size: 13px; color: var(--navy-muted); }
+.footer__docs a:hover { color: var(--brass-bright); }
+.auth__disclaimer a { color: var(--brass-text); }

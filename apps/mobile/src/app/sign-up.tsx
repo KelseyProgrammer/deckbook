@@ -1,9 +1,12 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { Link, Stack, useRouter } from "expo-router";
+import * as Linking from "expo-linking";
 import { BrassButton } from "../../components/brass-button";
 import { DisclaimerD2 } from "../../components/disclaimer-d2";
+import { API_URL, WEB_URL } from "../../lib/api";
 import { signUp } from "../../lib/auth-client";
+import { signupLegalDocs, signupReady, type LegalState } from "../../lib/legal";
 import { color, font, radius, space } from "../../lib/tokens";
 
 /* Create-account screen (slice 2, Task 6). Mirrors apps/web/components/auth-forms.tsx
@@ -24,6 +27,17 @@ const ACCOUNT_OPTIONS = [
   },
 ] as const;
 
+/** Ask the server which legal documents a new account must agree to. Never throws. */
+async function fetchLegalState(): Promise<LegalState> {
+  try {
+    const res = await fetch(`${API_URL}/api/legal`);
+    if (!res.ok) return { kind: "error" };
+    return { kind: "ready", docs: signupLegalDocs(await res.json(), WEB_URL) };
+  } catch {
+    return { kind: "error" };
+  }
+}
+
 export default function SignUpScreen() {
   const router = useRouter();
   const [role, setRole] = useState<"CREW" | "BOAT">("CREW");
@@ -34,16 +48,49 @@ export default function SignUpScreen() {
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
-  const canSubmit = accepted && !pending;
+  // SOW v2 B2: which legal documents (if any) a new account must agree to. The
+  // server decides and enforces; the app only shows titles and opens the pages.
+  const [legal, setLegal] = useState<LegalState>({ kind: "loading" });
+  const [legalAccepted, setLegalAccepted] = useState(false);
+
+  // Same discipline as the board screens: setState only inside the async callback,
+  // never in the effect body (react-hooks/set-state-in-effect).
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const next = await fetchLegalState();
+      if (!cancelled) setLegal(next);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const retryLegal = () => {
+    setLegal({ kind: "loading" });
+    void fetchLegalState().then(setLegal);
+  };
+
+  const legalDocs = legal.kind === "ready" ? legal.docs : [];
+  const canSubmit = accepted && !pending && signupReady(legal, legalAccepted);
 
   async function onSubmit() {
-    if (!accepted || pending) return;
+    if (!canSubmit) return;
     setError(null);
     setPending(true);
     // Built as a variable (not an object literal) so accountType/disclaimerAccepted —
     // additional user fields the API defines — pass through without tripping
     // excess-property checking on the base signUp.email payload type.
-    const payload = { name, email, password, accountType: role, disclaimerAccepted: true };
+    const payload = {
+      name,
+      email,
+      password,
+      accountType: role,
+      disclaimerAccepted: true,
+      // Sent only when there are documents to agree to; the server re-checks
+      // against its own list and records each document's version.
+      ...(legalDocs.length > 0 ? { legalAccepted: true } : {}),
+    };
     const { error: err } = await signUp.email(payload);
     if (err) {
       setError(err.message ?? "Could not create the account. Check the fields and try again.");
@@ -139,6 +186,48 @@ export default function SignUpScreen() {
             <DisclaimerD2 />
           </View>
         </Pressable>
+
+        {/* SOW v2 B2: shown only once the client's documents are published. Tapping a
+            title opens the full text; the box must be ticked to continue. */}
+        {legalDocs.length > 0 && (
+          <View style={styles.disclaimerRow}>
+            <Pressable
+              onPress={() => setLegalAccepted((v) => !v)}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: legalAccepted }}
+              aria-checked={legalAccepted}
+              accessibilityLabel={`I agree to the ${legalDocs.map((d) => d.title).join(", ")}`}
+              hitSlop={12}
+            >
+              <View style={[styles.checkbox, styles.checkboxFlush, legalAccepted && styles.checkboxChecked]}>
+                {legalAccepted && <Text style={styles.checkmark}>✓</Text>}
+              </View>
+            </Pressable>
+            <View style={styles.legalCopy}>
+              <Text style={styles.legalText}>I agree to the following:</Text>
+              {legalDocs.map((d) => (
+                <Pressable
+                  key={d.key}
+                  onPress={() => void Linking.openURL(d.url)}
+                  accessibilityRole="link"
+                  style={styles.legalLinkRow}
+                >
+                  <Text style={styles.legalLink}>{d.title}</Text>
+                </Pressable>
+              ))}
+            </View>
+          </View>
+        )}
+        {legal.kind === "error" && (
+          <View style={styles.errorBox}>
+            <Text style={styles.errorText}>
+              Couldn&apos;t check what needs agreeing to — check your connection.
+            </Text>
+            <Pressable onPress={retryLegal} accessibilityRole="button" style={styles.legalLinkRow}>
+              <Text style={styles.legalLink}>Try again</Text>
+            </Pressable>
+          </View>
+        )}
 
         {error && (
           <View style={styles.errorBox} accessibilityRole="alert">
@@ -265,6 +354,17 @@ const styles = StyleSheet.create({
     backgroundColor: color.whiteCrisp,
   },
   checkboxChecked: { backgroundColor: color.brassText, borderColor: color.brassText },
+  checkboxFlush: { marginTop: 0 },
+  legalCopy: { flex: 1, gap: space.s1, paddingHorizontal: space.s4 },
+  legalText: { fontFamily: font.body, fontSize: 13, fontWeight: "600", color: color.ink },
+  legalLinkRow: { minHeight: 44, justifyContent: "center" },
+  legalLink: {
+    fontFamily: font.body,
+    fontSize: 14,
+    fontWeight: "600",
+    color: color.brassText,
+    textDecorationLine: "underline",
+  },
   checkmark: { fontFamily: font.body, fontSize: 15, lineHeight: 18, color: "#ffffff", fontWeight: "700" },
   disclaimerCopy: { flex: 1 },
   disclaimerPrefix: {

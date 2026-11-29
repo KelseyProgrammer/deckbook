@@ -6,6 +6,8 @@ import { APIError } from "better-auth/api";
 import { prisma } from "@deckbook/db";
 import { prepareAccountDeletion } from "./account-deletion";
 import { isAdminEmail } from "./credential-rules";
+import { recordSignupAcceptance } from "./legal-acceptance";
+import { signupAcceptanceError, signupDocuments } from "./legal-documents";
 
 /* Accounts & Roles (SOW 2.i). Two account types only: CREW offers services, BOAT books
    them (M-1). ADMIN is never a signup option — operator accounts are promoted manually. */
@@ -34,6 +36,9 @@ export const auth = betterAuth({
       // Rule D-2: signup requires attesting the marketplace disclaimer.
       disclaimerAccepted: { type: "boolean", required: true, input: true },
       disclaimerAcceptedAt: { type: "date", required: false, input: false },
+      // SOW v2 B2: agreement to the legal documents required at sign-up. Enforced in
+      // the create hook below only while documents are published (lib/legal-documents.ts).
+      legalAccepted: { type: "boolean", required: false, defaultValue: false, input: true },
     },
     // In-app account deletion (SOW v2 A1). Both apps send the password; without one
     // Better Auth only accepts a session younger than freshAge. All rules live in
@@ -52,7 +57,11 @@ export const auth = betterAuth({
     user: {
       create: {
         before: async (user) => {
-          const u = user as typeof user & { accountType?: string; disclaimerAccepted?: boolean };
+          const u = user as typeof user & {
+            accountType?: string;
+            disclaimerAccepted?: boolean;
+            legalAccepted?: boolean;
+          };
           if (isAdminEmail(u.email, process.env.ADMIN_EMAILS)) {
             // Admin accounts are provisioned out-of-band, never via self-signup —
             // otherwise anyone could register an allowlisted address and pass the
@@ -67,7 +76,20 @@ export const auth = betterAuth({
               message: "You must acknowledge the marketplace disclaimer to create an account.",
             });
           }
-          return { data: { ...user, disclaimerAcceptedAt: new Date() } };
+          // SOW v2 B2: once the client's documents are published, no account without
+          // agreeing to them. While none are, this asks for nothing — and the flag is
+          // forced false so it can never claim agreement to documents that don't exist.
+          const required = signupDocuments();
+          const legalError = signupAcceptanceError(u.legalAccepted, required);
+          if (legalError) throw new APIError("BAD_REQUEST", { message: legalError });
+          return {
+            data: { ...user, disclaimerAcceptedAt: new Date(), legalAccepted: required.length > 0 },
+          };
+        },
+        // The account now exists: record which documents, and which versions, it
+        // agreed to (one row each). Never throws — see lib/legal-acceptance.ts.
+        after: async (user) => {
+          await recordSignupAcceptance(user.id);
         },
       },
     },

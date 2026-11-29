@@ -188,6 +188,14 @@ around-the-clock coverage (SOW §7.iii).
 | Apple Developer / Google Play | store listings | | |
 | Domain registrar | domain | | |
 
+**Legal documents.** The four documents live in `apps/web/lib/legal-documents.ts`. To publish or revise
+one: paste the client's text into `body` exactly as supplied, set `version` to the client's identifier
+for that text (change both together on a revision), run `pnpm test` (it fails on a half-filled entry)
+and deploy. From then on the document has a page at `/legal/<key>`, a footer link, and — if marked
+`acceptAtSignup` — new accounts must agree to it, recorded per document with that version in the
+`legal_acceptance` table. Never edit the wording; never write it. Accounts created before a document
+was published have no acceptance on record for it.
+
 **Crew listings.** Crew create and manage their own listing at `/account/listing` (web) and from the
 Account tab (mobile). The synthetic sample profiles stay on the board until `DECKBOOK_SEED_LISTINGS=off`
 is set on production and the site is redeployed; after that the board shows real listings only.
