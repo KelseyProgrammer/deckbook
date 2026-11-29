@@ -135,6 +135,7 @@ document row without its object shows up in the orphan sweep (§5).
 | Task | How | Who decides |
 |---|---|---|
 | Review uploaded credentials | `/admin/credentials` (allowlisted admins). Marking verified is the only way the verified seal appears (V-1) | Client or designee |
+| Take a crew listing off the board, or restore it | `/admin/listings` (allowlisted admins). Taking down hides the listing from the board and its public page; the owner's details and bookings are untouched, and they see that it was taken down. Restore puts it back as they left it | Client or designee |
 | Watch volumes and revenue | `/admin/metrics`. Aggregates only. Known gap: "Trip complete" reads 0 and "Paid out" is understated (scope item 5) | — |
 | Payout release | Not scheduled. A payout releases when a party opens the booking after the 48-hour window. A booking nobody opens is not paid until someone does (scope item 2) | — |
 | Account deletions | Users delete their own account in the app. Each leaves a row in `account_deletion_record`. A row with `stripeCloseState = FAILED` means the crew member's Stripe account was not closed — close it in the Stripe dashboard | Dev |
@@ -187,6 +188,10 @@ around-the-clock coverage (SOW §7.iii).
 | Apple Developer / Google Play | store listings | | |
 | Domain registrar | domain | | |
 
+**Crew listings.** Crew create and manage their own listing at `/account/listing` (web) and from the
+Account tab (mobile). The synthetic sample profiles stay on the board until `DECKBOOK_SEED_LISTINGS=off`
+is set on production and the site is redeployed; after that the board shows real listings only.
+
 ## 8. Known limits at the time of writing
 
 - No error monitoring or uptime alerting yet (B3).
@@ -194,5 +199,6 @@ around-the-clock coverage (SOW §7.iii).
 - Admin accounts have no second sign-in factor (scope item 4).
 - No way for a user to raise a dispute in the app; the 48-hour window simply elapses (Part C, not
   authorized).
-- The directory is 25 synthetic profiles; there is no flow for a real crew member to create a
-  listing (scope item 1).
+- The directory still includes 25 synthetic profiles until they are switched off at cutover.
+- A crew member is not notified when an admin takes their listing down; they see it in their account.
+- Listings have no photos.

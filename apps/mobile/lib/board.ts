@@ -37,6 +37,8 @@ export type BoardProfile = {
   credentials: BoardCredential[];
   availability: BoardAvailability[];
   stats: { tripsCompleted: number };
+  /** True for seed-registry profiles (G-1). Absent from older API responses. */
+  synthetic?: boolean;
 };
 
 // Whether the board is the synthetic seed registry — sent by the API so the label

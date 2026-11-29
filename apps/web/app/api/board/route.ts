@@ -1,5 +1,5 @@
 import { boardData } from "../../../lib/board-data";
-import { listingsSynthetic } from "../../../lib/launch-state";
+import { seedListingsOn } from "../../../lib/crew-registry";
 import { checkRateLimit } from "../../../lib/rate-limit";
 import { createTtlCache } from "../../../lib/ttl-cache";
 
@@ -21,9 +21,10 @@ const LIMIT = 60; // requests per key per window
 const WINDOW_MS = 60_000;
 const BOARD_TTL_MS = 30_000;
 
-// `synthetic` lets the mobile app label the registry without hard-coding it (G-1).
+// Top-level `synthetic`: the board includes seed listings. Each profile also carries its
+// own `synthetic` flag, which is what the mobile app labels from (G-1).
 const boardCache = createTtlCache(
-  async () => ({ synthetic: listingsSynthetic, profiles: await boardData() }),
+  async () => ({ synthetic: seedListingsOn(), profiles: await boardData() }),
   BOARD_TTL_MS,
 );
 

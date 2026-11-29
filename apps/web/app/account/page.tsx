@@ -4,6 +4,7 @@ import { Container } from "@deckbook/ui";
 import { auth } from "../../lib/auth";
 import { SignOutButton } from "../../components/sign-out-button";
 import { CredentialsSection } from "./credentials-section";
+import { ListingSection } from "./listing-section";
 import { PayoutsSection } from "./payouts-section";
 
 /* Role-based account shell (SOW 2.i: role-based views/permissions).
@@ -61,6 +62,8 @@ export default async function Account({
             {shell.liveAction.label}
           </a>
         </div>
+
+        {accountType === "CREW" ? <ListingSection userId={session.user.id} /> : null}
 
         {accountType === "CREW" ? (
           <CredentialsSection userId={session.user.id} notice={cred === "denied"} />

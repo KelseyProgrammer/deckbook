@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 vi.mock("@deckbook/db", () => ({ prisma: {} }));
+vi.mock("./crew-registry", () => ({ listBoardProfiles: vi.fn(async () => []) }));
 vi.mock("./credential-overrides", () => ({
   credentialOverrideMap: vi.fn(async () => new Map([["p-1", [{ kind: "STCW_BASIC", verified: true }]]])),
 }));
@@ -49,7 +50,7 @@ describe("toPublicProfile — public allowlist (P-4)", () => {
     expect(Object.keys(p).sort()).toEqual([
       "availability", "bio", "credentials", "dayRateUsd", "displayName",
       "fisheries", "halfDayRateUsd", "homePort", "id", "regions", "roles",
-      "stats", "tournamentRateUsd", "vesselExperience", "yearsExperience",
+      "stats", "synthetic", "tournamentRateUsd", "vesselExperience", "yearsExperience",
     ]);
   });
 });

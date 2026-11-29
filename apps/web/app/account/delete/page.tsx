@@ -37,7 +37,7 @@ export default async function DeleteAccount() {
           <p className="account__lede">
             Your sign-in, name and email.
             {isCrew
-              ? " Your uploaded credential documents, your link to your board profile, and our connection to your Stripe payout account."
+              ? " Your listing on the crew board, your uploaded credential documents, and our connection to your Stripe payout account."
               : ""}
           </p>
           <span className="eyebrow">WHAT IS KEPT</span>

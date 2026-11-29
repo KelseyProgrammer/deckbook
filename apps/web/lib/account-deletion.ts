@@ -80,6 +80,9 @@ export async function prepareAccountDeletion(user: DeletionUser): Promise<void> 
       },
       update: {}, // a retry must never blank the Stripe id captured the first time
     });
+    // The crew member's own listing goes with the account (SOW v2 Addendum 1): its
+    // name, bio, rates and calendar are theirs. Bookings keep only the profile id.
+    await tx.crewListing.deleteMany({ where: { ownerUserId: user.id } });
     if (claim) await tx.crewProfileClaim.delete({ where: { userId: user.id } });
   });
 

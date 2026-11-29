@@ -9,6 +9,7 @@ const seams = vi.hoisted(() => {
     booking: { count: vi.fn() },
     accountDeletionRecord: { upsert: vi.fn() },
     crewProfileClaim: { delete: vi.fn() },
+    crewListing: { deleteMany: vi.fn() },
   };
   return {
     tx,
@@ -50,6 +51,7 @@ beforeEach(() => {
   seams.prisma.accountDeletionRecord.findUnique.mockResolvedValue(null);
   seams.prisma.$transaction.mockImplementation(async (fn) => fn(seams.tx));
   seams.tx.booking.count.mockResolvedValue(0);
+  seams.tx.crewListing.deleteMany.mockResolvedValue({ count: 0 });
   seams.withElapsedWindow.mockImplementation(async (b: unknown) => b);
   seams.removeDocRecord.mockImplementation(async () => undefined);
   seams.closeRecipientAccount.mockImplementation(async () => undefined);
@@ -215,5 +217,37 @@ describe("prepareAccountDeletion", () => {
     });
     await prepareAccountDeletion(CREW);
     expect(seams.closeRecipientAccount).not.toHaveBeenCalled();
+  });
+});
+
+describe("prepareAccountDeletion — the crew member's own listing (SOW v2 Addendum 1)", () => {
+  const CLAIM = { profileId: "listing-1", userId: "u-crew", stripeAccountId: null };
+
+  it("removes the listing in the same transaction that removes the claim", async () => {
+    seams.prisma.crewProfileClaim.findUnique.mockResolvedValue(CLAIM);
+    await prepareAccountDeletion(CREW);
+    expect(seams.tx.crewListing.deleteMany).toHaveBeenCalledWith({ where: { ownerUserId: "u-crew" } });
+    expect(seams.tx.crewProfileClaim.delete).toHaveBeenCalledWith({ where: { userId: "u-crew" } });
+    expect(seams.prisma.$transaction).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves the listing alone when an open booking blocks the deletion", async () => {
+    seams.prisma.crewProfileClaim.findUnique.mockResolvedValue(CLAIM);
+    seams.prisma.booking.findMany.mockResolvedValue([{ id: "b1", state: "ACCEPTED" }]);
+    await expect(prepareAccountDeletion(CREW)).rejects.toThrow();
+    expect(seams.tx.crewListing.deleteMany).not.toHaveBeenCalled();
+  });
+
+  it("leaves the listing alone when a request lands between the check and the transaction", async () => {
+    seams.prisma.crewProfileClaim.findUnique.mockResolvedValue(CLAIM);
+    seams.tx.booking.count.mockResolvedValue(1);
+    await expect(prepareAccountDeletion(CREW)).rejects.toThrow();
+    expect(seams.tx.crewListing.deleteMany).not.toHaveBeenCalled();
+    expect(seams.tx.crewProfileClaim.delete).not.toHaveBeenCalled();
+  });
+
+  it("is harmless for an account with no listing", async () => {
+    await prepareAccountDeletion(BOAT);
+    expect(seams.tx.crewListing.deleteMany).toHaveBeenCalledWith({ where: { ownerUserId: "u-boat" } });
   });
 });

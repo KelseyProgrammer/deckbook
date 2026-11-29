@@ -29,9 +29,9 @@ export type BookingDetail = BookingSummary & {
 };
 
 // counterparty: BOAT sees crew profile name; CREW sees boat user name (passed in).
-export function toBookingSummary(b: Booking, role: PartyRole, boatName: string): BookingSummary {
+export async function toBookingSummary(b: Booking, role: PartyRole, boatName: string): Promise<BookingSummary> {
   const counterpartyName =
-    role === "BOAT" ? (crewProfileById(b.crewProfileId)?.displayName ?? "Crew") : boatName;
+    role === "BOAT" ? ((await crewProfileById(b.crewProfileId))?.displayName ?? "Crew") : boatName;
   return {
     id: b.id,
     state: b.state as BookingState,
@@ -42,14 +42,14 @@ export function toBookingSummary(b: Booking, role: PartyRole, boatName: string):
   };
 }
 
-export function toBookingDetail(
+export async function toBookingDetail(
   b: Booking,
   role: PartyRole,
   boatName: string,
   availableEvents: string[],
-): BookingDetail {
+): Promise<BookingDetail> {
   return {
-    ...toBookingSummary(b, role, boatName),
+    ...(await toBookingSummary(b, role, boatName)),
     rateCents: b.rateCents,
     feeCents: b.feeCents,
     tripType: b.tripType,

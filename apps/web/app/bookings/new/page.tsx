@@ -18,8 +18,8 @@ export default async function NewBooking({
   searchParams: Promise<{ crew?: string }>;
 }) {
   const { crew: crewId = "" } = await searchParams;
-  const crew = crewProfileById(crewId);
-  if (!crew) notFound();
+  const crew = await crewProfileById(crewId);
+  if (!crew || !crew.bookable) notFound();
 
   const user = await sessionUser();
   if (!user) redirect(`/sign-in?from=/bookings/new?crew=${crewId}`);

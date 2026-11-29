@@ -25,6 +25,18 @@ export default async function Bookings() {
   const bookings = await bookingsForUser(user.id, role);
   const claimed = role === "CREW" ? await claimedProfileId(user.id) : null;
 
+  // The boat side sees the crew profile's name — resolved once per profile.
+  const crewNames =
+    role === "BOAT"
+      ? new Map(
+          await Promise.all(
+            [...new Set(bookings.map((b) => b.crewProfileId))].map(
+              async (id) => [id, (await crewProfileById(id))?.displayName] as const,
+            ),
+          ),
+        )
+      : null;
+
   const boatNames =
     role === "CREW"
       ? new Map(
@@ -60,19 +72,20 @@ export default async function Bookings() {
             ) : (
               <>
                 <p>
-                  Your account isn&apos;t linked to a board profile yet. Once it is, booking
-                  requests land here.
+                  You don&apos;t have a listing on the board yet. Once you do, booking requests
+                  land here.
                 </p>
-                <p><a href="/directory">See the public board</a></p>
+                <p><a href="/account/listing">Create your listing</a></p>
               </>
             )}
           </div>
         ) : (
           <div className="ledger__list">
             {bookings.map((b) => {
-              const crew = crewProfileById(b.crewProfileId);
               const counterparty =
-                role === "BOAT" ? crew?.displayName ?? "Crew" : boatNames?.get(b.boatUserId) ?? "Boat";
+                role === "BOAT"
+                  ? crewNames?.get(b.crewProfileId) ?? "Crew"
+                  : boatNames?.get(b.boatUserId) ?? "Boat";
               return (
                 <a key={b.id} className="ledger__row" href={`/bookings/${b.id}`}>
                   <span className="ledger__row-voyage mono">{voyageNo(b)}</span>

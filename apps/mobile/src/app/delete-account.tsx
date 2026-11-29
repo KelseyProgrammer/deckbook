@@ -103,7 +103,7 @@ export default function DeleteAccountScreen() {
         <Text style={styles.body}>
           Your sign-in, name and email.
           {isCrew
-            ? " Your uploaded credential documents, your link to your board profile, and our connection to your Stripe payout account."
+            ? " Your listing on the crew board, your uploaded credential documents, and our connection to your Stripe payout account."
             : ""}
         </Text>
         <Text style={styles.eyebrow}>WHAT IS KEPT</Text>

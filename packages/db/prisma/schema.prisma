@@ -95,6 +95,47 @@ model CrewProfileClaim {
   @@map("crew_profile_claim")
 }
 
+// ---------- Crew-created listings (SOW v2 Addendum 1) ----------
+// A listing a crew member creates and manages themselves. `id` is the profile id
+// used everywhere else (Booking.crewProfileId, CredentialDoc.profileId,
+// CrewProfileClaim.profileId) — the claim row stays the ownership link, so bookings,
+// documents, payouts and account deletion keep their shape.
+// Deliberately absent, by rule: any rating, score, rank or response-rate column
+// (M-2/P-4 — listings are never ranked); any health or medical column (D-1); any
+// address or coordinate (D-3 — port and regions from fixed lists only); any
+// verified flag (V-1 — verification lives on CredentialDoc, admin-set only).
+// Rates are whatever the crew member entered; the platform never sets or bounds
+// pricing (M-2). No User relation on purpose: account deletion removes the listing
+// explicitly (lib/account-deletion.ts).
+model CrewListing {
+  id          String @id
+  ownerUserId String @unique
+
+  displayName      String
+  roles            String[]
+  homePort         String
+  regions          String[]
+  yearsExperience  Int      @default(0)
+  fisheries        String[]
+  vesselExperience String[]
+
+  dayRateUsd        Int
+  halfDayRateUsd    Int?
+  tournamentRateUsd Int?
+
+  bio String @default("")
+
+  openDates String[] // ISO days the crew member marked open (M-3: their own calendar)
+
+  published         Boolean   @default(false) // crew-controlled
+  unlistedByAdminAt DateTime? // admin take-down; overrides `published`
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("crew_listing")
+}
+
 // ---------- Credential Verification (SOW 2.i, V-1/V-2) ----------
 // The document itself lives in private S3/MinIO, presigned-only (V-2); this row
 // is the structured record. Verification state is verifiedAt — a timestamp only
