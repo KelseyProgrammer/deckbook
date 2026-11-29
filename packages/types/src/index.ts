@@ -90,3 +90,6 @@ export const Review = z.object({
 // ---------- BOOKING STATE MACHINE (SOW 2.i Booking Flow) ----------
 export * from "./booking-machine";
 export * from "./booking-pricing";
+
+// ---------- CREW-CREATED LISTINGS (SOW v2 Addendum 1) ----------
+export * from "./crew-listing";
