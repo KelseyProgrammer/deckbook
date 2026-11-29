@@ -72,10 +72,10 @@ export default async function Bookings() {
             ) : (
               <>
                 <p>
-                  Your account isn&apos;t linked to a board profile yet. Once it is, booking
-                  requests land here.
+                  You don&apos;t have a listing on the board yet. Once you do, booking requests
+                  land here.
                 </p>
-                <p><a href="/directory">See the public board</a></p>
+                <p><a href="/account/listing">Create your listing</a></p>
               </>
             )}
           </div>
