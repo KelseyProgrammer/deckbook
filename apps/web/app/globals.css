@@ -779,3 +779,8 @@ label.listing__day { cursor: pointer; }
   .listing__rate-row { grid-template-columns: 1fr; }
   .listing__calendar { grid-template-columns: 1fr; }
 }
+
+/* /admin/listings */
+.adminlist__links { font-size: 14px; }
+.adminlist__links a { color: var(--brass-text); }
+.adminlist__acts button { cursor: pointer; background: transparent; }

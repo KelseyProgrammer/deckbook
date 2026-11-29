@@ -124,6 +124,40 @@ export async function adminSetTakedown(listingId: string, takenDown: boolean): P
   return { listing };
 }
 
+export type AdminListingRow = {
+  id: string;
+  displayName: string;
+  homePort: string;
+  roles: string[];
+  ownerEmail: string | null;
+  createdAt: Date;
+  state: "ON_BOARD" | "OFF_BY_OWNER" | "TAKEN_DOWN";
+  takenDownAt: Date | null;
+};
+
+/** Every listing for the admin page, oldest first — identity and state only. No
+    counts, scores or activity figures that could be read as ranking crew (M-2/P-4).
+    Callers gate on the admin allowlist. */
+export async function adminListingRows(): Promise<AdminListingRow[]> {
+  const listings = await prisma.crewListing.findMany({ orderBy: { createdAt: "asc" } });
+  if (listings.length === 0) return [];
+  const owners = await prisma.user.findMany({
+    where: { id: { in: listings.map((l) => l.ownerUserId) } },
+    select: { id: true, email: true },
+  });
+  const emailById = new Map(owners.map((u) => [u.id, u.email]));
+  return listings.map((l) => ({
+    id: l.id,
+    displayName: l.displayName,
+    homePort: l.homePort,
+    roles: l.roles,
+    ownerEmail: emailById.get(l.ownerUserId) ?? null,
+    createdAt: l.createdAt,
+    state: l.unlistedByAdminAt ? "TAKEN_DOWN" : l.published ? "ON_BOARD" : "OFF_BY_OWNER",
+    takenDownAt: l.unlistedByAdminAt,
+  }));
+}
+
 /** On the public board: published by the crew member and not taken down by an admin. */
 export function isPublicListing(l: Pick<CrewListing, "published" | "unlistedByAdminAt">): boolean {
   return l.published && !l.unlistedByAdminAt;

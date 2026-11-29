@@ -135,6 +135,7 @@ document row without its object shows up in the orphan sweep (§5).
 | Task | How | Who decides |
 |---|---|---|
 | Review uploaded credentials | `/admin/credentials` (allowlisted admins). Marking verified is the only way the verified seal appears (V-1) | Client or designee |
+| Take a crew listing off the board, or restore it | `/admin/listings` (allowlisted admins). Taking down hides the listing from the board and its public page; the owner's details and bookings are untouched, and they see that it was taken down. Restore puts it back as they left it | Client or designee |
 | Watch volumes and revenue | `/admin/metrics`. Aggregates only. Known gap: "Trip complete" reads 0 and "Paid out" is understated (scope item 5) | — |
 | Payout release | Not scheduled. A payout releases when a party opens the booking after the 48-hour window. A booking nobody opens is not paid until someone does (scope item 2) | — |
 | Account deletions | Users delete their own account in the app. Each leaves a row in `account_deletion_record`. A row with `stripeCloseState = FAILED` means the crew member's Stripe account was not closed — close it in the Stripe dashboard | Dev |

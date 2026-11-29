@@ -12,9 +12,10 @@ const seams = vi.hoisted(() => {
   return {
     tx,
     prisma: {
-      crewListing: { findUnique: vi.fn(), update: vi.fn() },
+      crewListing: { findUnique: vi.fn(), update: vi.fn(), findMany: vi.fn() },
       crewProfileClaim: { findUnique: vi.fn() },
       booking: { findMany: vi.fn() },
+      user: { findMany: vi.fn() },
       $transaction: vi.fn(async (fn: (t: typeof tx) => Promise<unknown>) => fn(tx)),
     },
   };
@@ -24,6 +25,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("@deckbook/db", () => ({ prisma: seams.prisma }));
 
 import {
+  adminListingRows,
   adminSetTakedown,
   createListing,
   derivedAvailability,
@@ -296,5 +298,36 @@ describe("ownListingView — what the owner's screens load", () => {
     for (const key of ["unlistedByAdminAt", "ownerUserId", "createdAt", "updatedAt"]) {
       expect(key in v, key).toBe(false);
     }
+  });
+});
+
+describe("adminListingRows — what the admin listings page shows", () => {
+  it("lists every listing oldest first with its state and owner email, and nothing that ranks", async () => {
+    seams.prisma.crewListing.findMany.mockResolvedValue([
+      row({ id: "p-1", ownerUserId: "u-1" }),
+      row({ id: "p-2", ownerUserId: "u-2", displayName: "Lee Park", published: false }),
+      row({ id: "p-3", ownerUserId: "u-3", displayName: "Ana Diaz", unlistedByAdminAt: new Date("2026-12-02T00:00:00Z") }),
+    ]);
+    seams.prisma.user.findMany.mockResolvedValue([
+      { id: "u-1", email: "sam@example.test" },
+      { id: "u-2", email: "lee@example.test" },
+    ]);
+    const rows = await adminListingRows();
+    expect(seams.prisma.crewListing.findMany).toHaveBeenCalledWith({ orderBy: { createdAt: "asc" } });
+    expect(rows.map((r) => [r.id, r.state, r.ownerEmail])).toEqual([
+      ["p-1", "ON_BOARD", "sam@example.test"],
+      ["p-2", "OFF_BY_OWNER", "lee@example.test"],
+      ["p-3", "TAKEN_DOWN", null], // owner row missing: shown, never crashes
+    ]);
+    expect(Object.keys(rows[0]).sort()).toEqual(
+      ["createdAt", "displayName", "homePort", "id", "ownerEmail", "roles", "state", "takenDownAt"].sort(),
+    );
+    expect(rows[2].takenDownAt).toEqual(new Date("2026-12-02T00:00:00Z"));
+  });
+
+  it("makes no user query when there are no listings", async () => {
+    seams.prisma.crewListing.findMany.mockResolvedValue([]);
+    expect(await adminListingRows()).toEqual([]);
+    expect(seams.prisma.user.findMany).not.toHaveBeenCalled();
   });
 });
