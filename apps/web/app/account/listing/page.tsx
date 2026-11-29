@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Container } from "@deckbook/ui";
-import { LISTING_AVAILABILITY_DAYS } from "@deckbook/types";
+import { BLANK_LISTING_TEXT, LISTING_AVAILABILITY_DAYS } from "@deckbook/types";
 import { claimedProfileId } from "../../../lib/bookings";
 import { ownListingView } from "../../../lib/crew-listings";
-import { calendarMonths, type ListingFormValues } from "../../../lib/listing-form";
+import { calendarMonths } from "../../../lib/listing-form";
 import { listingSessionUser } from "../../../lib/listing-http";
 import { todayInFishery } from "../../../lib/rolling-availability";
 import { saveOpenDatesAction, setPublishedAction } from "./actions";
@@ -20,20 +20,6 @@ export const metadata = { title: "Your listing — DECKBOOK" };
 export const dynamic = "force-dynamic";
 
 const WEEKDAYS = ["S", "M", "T", "W", "T", "F", "S"];
-
-const BLANK: ListingFormValues = {
-  displayName: "",
-  roles: [],
-  homePort: "",
-  regions: [],
-  yearsExperience: "",
-  fisheries: [],
-  vesselExperience: [],
-  dayRateUsd: "",
-  halfDayRateUsd: "",
-  tournamentRateUsd: "",
-  bio: "",
-};
 
 const money = (n: number | null) => (n == null ? "" : String(n));
 
@@ -165,7 +151,7 @@ export default async function ListingPage({
                     tournamentRateUsd: money(listing.tournamentRateUsd),
                     bio: listing.bio,
                   }
-                : BLANK
+                : BLANK_LISTING_TEXT
             }
             isNew={!listing}
           />

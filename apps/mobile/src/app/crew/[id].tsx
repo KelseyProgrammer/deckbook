@@ -11,7 +11,6 @@ import { authGuardState } from "../../../lib/auth-guard";
 import { claimButtonState, type Me } from "../../../lib/claim-state";
 import { boardIsSynthetic, cachedBoard, getBoard, type BoardCredential, type BoardProfile } from "../../../lib/board";
 import { color, font, space, radius } from "../../../lib/tokens";
-import { serverError } from "../../../lib/server-error";
 
 /* Crew profile — the registry plate (slice 1, Task 4). Mirrors
    apps/web/app/crew/[id]/page.tsx section-for-section; copy that exists on
@@ -51,13 +50,10 @@ export default function CrewProfileScreen() {
   const [profile, setProfile] = useState<BoardProfile | null>(null);
   const [state, setState] = useState<LoadState>("loading");
 
-  // Claim button (Task 7, spec §6). `me` is null unless a session is present and
+  // "Is this profile mine?" — `me` is null unless a session is present and
   // /api/me resolves — any error or missing session is treated as signed-out for
   // the button, so anonymous browsing (the existing behavior) never breaks.
   const [me, setMe] = useState<Me | null>(null);
-  const [claimed, setClaimed] = useState(false); // local override to OWNED after a successful POST
-  const [claiming, setClaiming] = useState(false);
-  const [claimError, setClaimError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -124,27 +120,6 @@ export default function CrewProfileScreen() {
       .catch(() => setState("error"));
   };
 
-  async function onClaim() {
-    if (!profile || claiming) return; // guard double-tap
-    setClaiming(true);
-    setClaimError(null);
-    try {
-      const { data, error } = await authClient.$fetch<{ ok: boolean; profileId: string }>(
-        `${API_URL}/api/claim`,
-        { method: "POST", body: { profileId: profile.id } },
-      );
-      if (error || !data) {
-        setClaimError(serverError(error) ?? "Couldn't claim this profile — try again.");
-        return;
-      }
-      setClaimed(true); // becomes OWNED via effectiveState below
-    } catch {
-      setClaimError("Couldn't claim this profile — try again.");
-    } finally {
-      setClaiming(false);
-    }
-  }
-
   if (state === "loading") {
     return (
       <View style={styles.center}>
@@ -187,8 +162,9 @@ export default function CrewProfileScreen() {
   const openDates = profile.availability.filter((a) => a.status === "OPEN").slice(0, 6);
   const firstName = profile.displayName.split(" ")[0];
 
-  // A successful claim this session pins OWNED without re-fetching /api/me.
-  const claimState = claimed ? "OWNED" : claimButtonState(me, profile.id);
+  // Only "this one is yours" is shown. Crew create their own listing from the
+  // Account tab (SOW v2 Addendum 1); taking over a board profile from here is gone.
+  const isOwn = claimButtonState(me, profile.id) === "OWNED";
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
@@ -310,31 +286,15 @@ export default function CrewProfileScreen() {
         )}
       </View>
 
-      {/* Claim (Task 7, spec §6). Crew claiming is opt-in (M-2); the profile still
-          renders for anonymous browsing when signed out or the fetch fails. */}
-      {claimState !== "HIDDEN" && (
+      {isOwn && (
         <View style={styles.claimPanel}>
-          {claimState === "SIGNED_OUT" && (
-            <Pressable onPress={() => router.push("/sign-in")}>
-              <Text style={styles.claimSignInLink}>Sign in to claim this profile</Text>
-            </Pressable>
-          )}
-          {claimState === "CLAIMABLE" && (
-            <>
-              <BrassButton
-                label={claiming ? "Claiming…" : "This is my profile — claim it"}
-                onPress={onClaim}
-                disabled={claiming}
-              />
-              {claimError && <Text style={styles.claimError}>{claimError}</Text>}
-            </>
-          )}
-          {claimState === "OWNED" && (
-            <View style={styles.ownedBadge}>
-              <SealRing size={16} />
-              <Text style={styles.ownedBadgeText}>You drive this profile</Text>
-            </View>
-          )}
+          <View style={styles.ownedBadge}>
+            <SealRing size={16} />
+            <Text style={styles.ownedBadgeText}>This is your listing</Text>
+          </View>
+          <Pressable onPress={() => router.push("/listing")} accessibilityRole="button">
+            <Text style={styles.claimSignInLink}>Edit your listing</Text>
+          </Pressable>
         </View>
       )}
 
@@ -481,7 +441,6 @@ const styles = StyleSheet.create({
   },
   // Signed-out: a subtle brass-text link, not the loud primary slot.
   claimSignInLink: { fontFamily: font.body, fontSize: 14, color: color.brassText, fontWeight: "600" },
-  claimError: { fontFamily: font.body, fontSize: 12, color: color.inkSoft },
   // Owned: a static seal badge, no control.
   ownedBadge: { flexDirection: "row", alignItems: "center", gap: space.s2 },
   ownedBadgeText: { fontFamily: font.mono, fontSize: 12, letterSpacing: 0.4, color: color.brassText },

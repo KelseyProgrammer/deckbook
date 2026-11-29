@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { authClient, signOut, useSession } from "../../../lib/auth-client";
@@ -6,10 +6,13 @@ import { API_URL } from "../../../lib/api";
 import { authGuardState, shouldRedirectToSignIn } from "../../../lib/auth-guard";
 import { getBoard } from "../../../lib/board";
 import type { Me } from "../../../lib/claim-state";
+import { boardStatus } from "../../../lib/listing";
+import { fetchOwnListing } from "../../../lib/listing-api";
+import { BrassButton } from "../../../components/brass-button";
 import { color, font, radius, space } from "../../../lib/tokens";
 
-/* Account screen (slice 2, Task 6). Shows who's signed in and — for crew — the
-   profile they drive on the board. No booking management here (that stays on the
+/* Account screen (slice 2, Task 6). Shows who's signed in and — for crew — their
+   own listing (or, for the demo accounts, the sample profile they drive). No booking management here (that stays on the
    web); this is identity, a way out, and the entry to account deletion (SOW v2 A1). Marketplace vocabulary only (M-1). */
 
 const ACCOUNT_TYPE_LABELS: Record<string, string> = {
@@ -21,6 +24,7 @@ type ClaimState =
   | { kind: "idle" }
   | { kind: "loading" }
   | { kind: "none" }
+  | { kind: "listing"; displayName: string; status: string }
   | { kind: "claimed"; displayName: string }
   | { kind: "error" };
 
@@ -47,44 +51,61 @@ export default function AccountScreen() {
     }, [gate, signingOut, router]),
   );
 
-  // Crew accounts: fetch /api/me through the authed client (sends the session
-  // token), then resolve the claimed profile's name from the board cache.
-  useEffect(() => {
-    if (isPending || !session || accountType !== "CREW") return;
-    let cancelled = false;
-    // setState lives inside the async callback, not the effect body, to avoid
-    // the synchronous cascading-render path (react-hooks/set-state-in-effect) —
-    // same discipline as the board/profile screens' fetch callbacks.
-    (async () => {
-      setClaim({ kind: "loading" });
-      try {
-        // Absolute URL: authClient prepends its /api/auth base to relative paths,
-        // so a bare "/api/me" would 404. Passing the full URL still runs the Expo
-        // client's onRequest hook (session cookie + expo-origin get attached).
-        const { data, error } = await authClient.$fetch<Me>(`${API_URL}/api/me`);
-        if (cancelled) return;
-        if (error || !data) {
-          setClaim({ kind: "error" });
-          return;
+  // Crew accounts: their own listing if they have one (SOW v2 Addendum 1); else,
+  // for the demo accounts, the seed profile they drive (/api/me + the board cache).
+  // Runs on focus, not once: tab screens stay mounted, and the listing screen
+  // changes what this panel should say.
+  useFocusEffect(
+    useCallback(() => {
+      if (isPending || !session || accountType !== "CREW") return;
+      let cancelled = false;
+      // setState lives inside the async callback, not the effect body
+      // (react-hooks/set-state-in-effect) — same discipline as the board screens.
+      (async () => {
+        setClaim((c) => (c.kind === "idle" || c.kind === "error" ? { kind: "loading" } : c));
+        try {
+          const own = await fetchOwnListing();
+          if (cancelled) return;
+          if (own.listing) {
+            setClaim({
+              kind: "listing",
+              displayName: own.listing.displayName,
+              status: boardStatus(own.listing).heading,
+            });
+            return;
+          }
+          if (own.status !== 404) {
+            setClaim({ kind: "error" });
+            return;
+          }
+          // Absolute URL: authClient prepends its /api/auth base to relative paths,
+          // so a bare "/api/me" would 404. Passing the full URL still runs the Expo
+          // client's onRequest hook (session cookie + expo-origin get attached).
+          const { data, error } = await authClient.$fetch<Me>(`${API_URL}/api/me`);
+          if (cancelled) return;
+          if (error || !data) {
+            setClaim({ kind: "error" });
+            return;
+          }
+          if (!data.claimedProfileId) {
+            setClaim({ kind: "none" });
+            return;
+          }
+          const board = await getBoard();
+          if (cancelled) return;
+          const profile = board.find((p) => p.id === data.claimedProfileId);
+          setClaim(
+            profile ? { kind: "claimed", displayName: profile.displayName } : { kind: "none" },
+          );
+        } catch {
+          if (!cancelled) setClaim({ kind: "error" });
         }
-        if (!data.claimedProfileId) {
-          setClaim({ kind: "none" });
-          return;
-        }
-        const board = await getBoard();
-        if (cancelled) return;
-        const profile = board.find((p) => p.id === data.claimedProfileId);
-        setClaim(
-          profile ? { kind: "claimed", displayName: profile.displayName } : { kind: "none" },
-        );
-      } catch {
-        if (!cancelled) setClaim({ kind: "error" });
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [isPending, session, accountType]);
+      })();
+      return () => {
+        cancelled = true;
+      };
+    }, [isPending, session, accountType]),
+  );
 
   // Latch reset lives in finally: this tab screen stays mounted after we route
   // home, and a stuck signingOut=true left it spinning forever on revisit
@@ -137,7 +158,31 @@ export default function AccountScreen() {
 
       {accountType === "CREW" && (
         <View style={styles.panel}>
-          <Text style={styles.panelEyebrow}>YOUR PROFILE</Text>
+          <Text style={styles.panelEyebrow}>
+            {claim.kind === "claimed" ? "YOUR PROFILE" : "YOUR LISTING"}
+          </Text>
+          {claim.kind === "listing" && (
+            <>
+              <Text style={styles.profileName}>{claim.displayName}</Text>
+              <Text style={styles.list}>{claim.status}</Text>
+              <Pressable
+                style={styles.credRow}
+                onPress={() => router.push("/listing")}
+                accessibilityRole="button"
+              >
+                <Text style={styles.credRowText}>Edit your listing</Text>
+                <Text style={styles.credRowChevron}>›</Text>
+              </Pressable>
+              <Pressable
+                style={styles.credRow}
+                onPress={() => router.push("/credentials")}
+                accessibilityRole="button"
+              >
+                <Text style={styles.credRowText}>Credentials</Text>
+                <Text style={styles.credRowChevron}>›</Text>
+              </Pressable>
+            </>
+          )}
           {claim.kind === "loading" && (
             <View style={styles.inline}>
               <ActivityIndicator color={color.navyDeep} />
@@ -159,10 +204,16 @@ export default function AccountScreen() {
             </>
           )}
           {claim.kind === "none" && (
-            <Text style={styles.listMuted}>Claim your profile from the board.</Text>
+            <>
+              <Text style={styles.list}>
+                Create your listing to appear on the crew board. You set your own rates and
+                choose the days you&apos;re open.
+              </Text>
+              <BrassButton label="Create your listing" onPress={() => router.push("/listing")} />
+            </>
           )}
           {claim.kind === "error" && (
-            <Text style={styles.listMuted}>Couldn&apos;t check your profile — try again later.</Text>
+            <Text style={styles.listMuted}>Couldn&apos;t check your listing — try again later.</Text>
           )}
         </View>
       )}

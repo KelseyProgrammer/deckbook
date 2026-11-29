@@ -105,3 +105,93 @@ export function normalizeOpenDates(input: unknown, today: string): string[] {
   }
   return [...kept].sort();
 }
+
+// ---------- Form plumbing shared by the web form and the mobile screen ----------
+
+/** What a listing form's inputs hold — strings for the typed numbers. */
+export type ListingTextValues = {
+  displayName: string;
+  roles: string[];
+  homePort: string;
+  regions: string[];
+  yearsExperience: string;
+  fisheries: string[];
+  vesselExperience: string[];
+  dayRateUsd: string;
+  halfDayRateUsd: string;
+  tournamentRateUsd: string;
+  bio: string;
+};
+
+export const BLANK_LISTING_TEXT: ListingTextValues = {
+  displayName: "",
+  roles: [],
+  homePort: "",
+  regions: [],
+  yearsExperience: "",
+  fisheries: [],
+  vesselExperience: [],
+  dayRateUsd: "",
+  halfDayRateUsd: "",
+  tournamentRateUsd: "",
+  bio: "",
+};
+
+/** Whole dollars as typed: "410", "$1,250". Blank is "not given"; anything else is
+    NaN, so CrewListingInput rejects it with the field's message — junk never becomes
+    a price (M-2). */
+function typedDollars(raw: string): number | undefined {
+  const text = raw.trim();
+  if (text === "") return undefined;
+  const cleaned = text.replace(/^\$/, "").replace(/,/g, "").trim();
+  return /^\d+$/.test(cleaned) ? Number(cleaned) : Number.NaN;
+}
+
+/** Typed form values → the input CrewListingInput validates. No rules here. */
+export function listingInputFromText(v: ListingTextValues) {
+  const years = v.yearsExperience.trim();
+  const day = typedDollars(v.dayRateUsd);
+  const half = typedDollars(v.halfDayRateUsd);
+  const tournament = typedDollars(v.tournamentRateUsd);
+  return {
+    displayName: v.displayName.trim(),
+    roles: v.roles,
+    homePort: v.homePort.trim(),
+    regions: v.regions,
+    yearsExperience: years === "" ? 0 : /^\d+$/.test(years) ? Number(years) : Number.NaN,
+    fisheries: v.fisheries,
+    vesselExperience: v.vesselExperience,
+    ...(day !== undefined ? { dayRateUsd: day } : {}),
+    ...(half !== undefined ? { halfDayRateUsd: half } : {}),
+    ...(tournament !== undefined ? { tournamentRateUsd: tournament } : {}),
+    bio: v.bio.trim(),
+  };
+}
+
+export type CalendarMonth = {
+  label: string; // "December 2026"
+  leadingBlanks: number; // empty cells before the first shown day (weeks start Sunday)
+  days: { date: string; day: number }[];
+};
+
+const MONTH_NAMES = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+];
+
+/** Today through `windowDays` ahead, grouped by month for a 7-column grid. */
+export function calendarMonths(today: string, windowDays: number): CalendarMonth[] {
+  const start = Date.parse(`${today}T00:00:00Z`);
+  const months: CalendarMonth[] = [];
+  for (let i = 0; i <= windowDays; i++) {
+    const d = new Date(start + i * DAY_MS);
+    const label = `${MONTH_NAMES[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+    let month = months[months.length - 1];
+    if (!month || month.label !== label) {
+      month = { label, leadingBlanks: d.getUTCDay(), days: [] };
+      months.push(month);
+    }
+    month.days.push({ date: d.toISOString().slice(0, 10), day: d.getUTCDate() });
+  }
+  return months;
+}

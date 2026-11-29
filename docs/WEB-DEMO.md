@@ -31,6 +31,12 @@ web bundle up as a **second** Vercel project that proxies its own `/api/*` to it
    EXPO_PUBLIC_API_URL=https://<DEMO_HOST> npx expo export --platform web --output-dir dist
    ```
 
+   > ⚠️ **Add `--clear` whenever the API URL changes (found 11/29/2026).** Metro caches
+   > the bundle with `EXPO_PUBLIC_API_URL` already inlined, so an export with a new URL
+   > can silently reuse the old one: a local test export came out pointing at
+   > `deckbook-demo.vercel.app`. `npx expo export --platform web --clear ...` forces a
+   > fresh bundle (slow, several minutes). The grep check below catches it either way.
+
    Use the final demo hostname for `<DEMO_HOST>` (e.g. `deckbook-demo.vercel.app`).
    All API/auth calls then go to `<DEMO_HOST>/api/*`, which the rewrite forwards.
 
