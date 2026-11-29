@@ -74,8 +74,12 @@ export default async function VoyageLedger({
   if (!role) notFound(); // not a party — the ledger does not exist for you
   booking = await withElapsedWindow(booking);
 
+  // The crew member's listing may have been deleted with their account since
+  // (SOW v2 A1 + Addendum 1). The booking is a kept financial record, so the ledger
+  // still opens for the boat — with "Crew" in place of the name, like the list and
+  // the API, and no link to a page that no longer exists.
   const crew = await crewProfileById(booking.crewProfileId);
-  if (!crew) notFound();
+  const crewName = crew?.displayName ?? "Crew";
   // The boat account may have been deleted since (SOW v2 A1): the booking is a kept
   // financial record, so the ledger still opens for the crew member — same "Boat"
   // fallback as the list and the API.
@@ -109,7 +113,8 @@ export default async function VoyageLedger({
         <article className="ledger__doc">
           <header className="ledger__head">
             <span className="eyebrow">
-              {voyageNo(booking)} · {fmtTripDates(dates).toUpperCase()} · {crew.homePort.replace(", FL", "").toUpperCase()}
+              {voyageNo(booking)} · {fmtTripDates(dates).toUpperCase()}
+              {crew ? ` · ${crew.homePort.replace(", FL", "").toUpperCase()}` : ""}
             </span>
             <BookingStateBadge state={state} />
           </header>
@@ -123,7 +128,7 @@ export default async function VoyageLedger({
             <div>
               <span className="field__label">Crew · sets own rates</span>
               <p className="ledger__party-name">
-                <a href={`/crew/${crew.id}`}>{crew.displayName}</a>
+                {crew?.bookable ? <a href={`/crew/${crew.id}`}>{crewName}</a> : crewName}
               </p>
             </div>
           </div>
@@ -138,7 +143,7 @@ export default async function VoyageLedger({
             </span>
             <dl className="heldfunds__lines">
               <div>
-                <dt>Crew rate — set by {crew.displayName}</dt>
+                <dt>Crew rate — set by {crewName}</dt>
                 <dd className="mono">{fmtUsd(booking.rateCents)}</dd>
               </div>
               <div>

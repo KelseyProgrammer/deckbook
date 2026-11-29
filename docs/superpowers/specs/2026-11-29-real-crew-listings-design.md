@@ -133,6 +133,15 @@ identity checks beyond credential review; importing listings on someone's behalf
 
 Each step ends green on `pnpm compliance:check`, `pnpm lint`, `pnpm test`, `pnpm build`.
 
+## Status (11/29/2026)
+
+All seven steps are built on branch `feat/real-crew-listings`. Test scripts:
+`scripts/e2e-listing-drive.mjs` (API, 32 checks), `scripts/browser-listing-drive.mjs` (web page,
+23), `scripts/browser-admin-listings-drive.mjs` (admin, real admin session, 16),
+`scripts/browser-mobile-listing-drive.mjs` (mobile screen through its web build, 19),
+`scripts/e2e-account-deletion-drive.mjs` (deletion incl. a listing owner, 68).
+Open: a device pass of the mobile screen, the design review, and the merge.
+
 ## Verification
 
 - Unit tests for validation, derived availability, the registry merge and every guard.

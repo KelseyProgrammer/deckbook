@@ -188,6 +188,10 @@ around-the-clock coverage (SOW §7.iii).
 | Apple Developer / Google Play | store listings | | |
 | Domain registrar | domain | | |
 
+**Crew listings.** Crew create and manage their own listing at `/account/listing` (web) and from the
+Account tab (mobile). The synthetic sample profiles stay on the board until `DECKBOOK_SEED_LISTINGS=off`
+is set on production and the site is redeployed; after that the board shows real listings only.
+
 ## 8. Known limits at the time of writing
 
 - No error monitoring or uptime alerting yet (B3).
@@ -195,5 +199,6 @@ around-the-clock coverage (SOW §7.iii).
 - Admin accounts have no second sign-in factor (scope item 4).
 - No way for a user to raise a dispute in the app; the 48-hour window simply elapses (Part C, not
   authorized).
-- The directory is 25 synthetic profiles; there is no flow for a real crew member to create a
-  listing (scope item 1).
+- The directory still includes 25 synthetic profiles until they are switched off at cutover.
+- A crew member is not notified when an admin takes their listing down; they see it in their account.
+- Listings have no photos.

@@ -2,7 +2,7 @@
 
 > **Scope record, 11/29/2026.** Prepared by Ament Home & Tech Services, LLC for DECKBOOK LLC under
 > SOW v2 Section 5.iii. The developer authorized this work on 11/29/2026 on the client's go-ahead,
-> at no additional fee and without a signed addendum; the build is under way (design:
+> at no additional fee and without a signed addendum; the build was completed on 11/29/2026 and is awaiting a device check and deployment (design:
 > `docs/superpowers/specs/2026-11-29-real-crew-listings-design.md`). The signature block is kept
 > for the parties' use if they want it. Tracked as scope decision 1 in `docs/SOW-V2-AUDIT.md`. The signed SOW v2 is
 > the source of truth for every price and term; this addendum adds scope and changes no fee.

@@ -306,10 +306,68 @@ async function flowSurvivingCrew() {
   check("survivor: crew with only closed bookings can delete", j.canDelete === true);
 }
 
+// ---------- Flow 4: a crew member with their OWN listing (SOW v2 Addendum 1) ----------
+async function flowCrewWithListing() {
+  const CREW = mk("crew4");
+  const BOAT = mk("boat4");
+  const NAME = `Listing Owner ${run}`;
+  const crew = await signUp(CREW, "CREW");
+  await signUp(BOAT, "BOAT");
+  const as = await signIn(CREW);
+  const asBoat = await signIn(BOAT);
+  const page = async (path) => (await (await fetch(`${BASE}${path}`)).text()).replace(/<!-- -->/g, "");
+
+  let r = await as.post("/api/listing", { displayName: NAME, roles: ["MATE"], homePort: "Miami, FL", dayRateUsd: 400 });
+  const listingId = (await r.json()).listing?.id;
+  check("listing: crew creates and publishes their own listing", r.status === 201 && !!listingId);
+  await as.post("/api/listing/publish", { published: true });
+  check("listing: it is on the directory before deletion", (await page("/directory")).includes(NAME));
+
+  r = await asBoat.post("/api/bookings", { crewProfileId: listingId, tripType: "FULL_DAY", startDate: isoDay(5), days: 1, piAttested: true });
+  const bookingId = (await r.json().catch(() => ({}))).id;
+  check("listing: a boat sends it a request", r.status === 201 && !!bookingId, `status ${r.status}`);
+
+  r = await as.post("/api/auth/delete-user", { password: CREW.password });
+  check("listing: delete refused while the request is open", r.status === 400, `status ${r.status}`);
+  check("listing: the refused attempt left the listing in place",
+    !!(await prisma.crewListing.findUnique({ where: { id: listingId } })) && (await page("/directory")).includes(NAME));
+
+  r = await as.post(`/api/bookings/${bookingId}/event`, { event: "CREW_DECLINE" });
+  check("listing: crew declines the request", r.status === 200, `status ${r.status}`);
+  r = await as.post("/api/auth/delete-user", { password: CREW.password });
+  check("listing: delete succeeds", r.status === 200, `status ${r.status} ${r.ok ? "" : await r.text()}`);
+
+  check("listing: the listing row is gone", !(await prisma.crewListing.findUnique({ where: { id: listingId } })));
+  check("listing: the claim is gone", !(await prisma.crewProfileClaim.findUnique({ where: { profileId: listingId } })));
+  check("listing: the user row is gone", !(await prisma.user.findUnique({ where: { id: crew.id } })));
+  check("listing: off the directory, and its public page is gone",
+    !(await page("/directory")).includes(NAME) && (await fetch(`${BASE}/crew/${listingId}`)).status === 404);
+  const kept = await prisma.booking.findUnique({ where: { id: bookingId } });
+  check("listing: the booking row is kept, still pointing at the profile id", kept?.crewProfileId === listingId && kept.state === "CANCELLED_CREW");
+
+  r = await asBoat.get(`/api/bookings/${bookingId}`);
+  const detail = await r.json().catch(() => ({}));
+  check("listing: the boat's booking still loads, with no name left on it", r.status === 200 && detail.booking?.counterpartyName === "Crew", detail.booking?.counterpartyName);
+  r = await asBoat.get(`/bookings/${bookingId}`);
+  const ledger = (await r.text()).replace(/<!-- -->/g, "");
+  check("listing: the boat's booking PAGE still opens and does not show the deleted name", r.status === 200 && !ledger.includes(NAME), `status ${r.status}`);
+  r = await asBoat.get("/bookings");
+  check("listing: the boat's bookings list still opens", r.status === 200, `status ${r.status}`);
+
+  const NEXT = mk("crew5");
+  await signUp(NEXT, "CREW");
+  const asNext = await signIn(NEXT);
+  r = await asNext.post("/api/claim", { profileId: listingId });
+  check("listing: the deleted listing's id cannot be taken over by another account", r.status === 404, `status ${r.status}`);
+  r = await asBoat.post("/api/bookings", { crewProfileId: listingId, tripType: "FULL_DAY", startDate: isoDay(6), days: 1, piAttested: true });
+  check("listing: no new request can be sent to the deleted listing", r.status === 400, `status ${r.status}`);
+}
+
 try {
   await flowBoat();
   await flowCrew();
   await flowSurvivingCrew();
+  await flowCrewWithListing();
 } catch (err) {
   check(`drive aborted: ${err.message}`, false);
 } finally {
