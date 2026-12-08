@@ -67,7 +67,7 @@ date, a Stripe id). "Dev" is the developer; "Client" is DECKBOOK LLC.
 | ☐ | Preview deployments no longer use the production database (guard in code since 11/29/2026; confirm on a preview build that a data page errors and the logs show the stand-in address) | Dev | | |
 | ☐ | Database backups on, and one restore rehearsed (see `docs/RUNBOOK.md` §4) | Dev | | |
 | ☑ | Error monitoring live and a test error received | Dev | 12/7/2026 | Sentry (developer's account, through Vercel; resource `sentry-red-drum`, production only). Test report sent from `/admin/monitoring` and seen in Sentry as issue SENTRY-RED-DRUM-2 |
-| ☐ | Uptime alerting live and a test alert received | Dev | | Monitor live 12/7/2026 in Sentry on `GET /api/health` (every minute, 5-second timeout), first check passed. Still open: an alert seen arriving by email |
+| ☑ | Uptime alerting live and a test alert received | Dev | 12/7/2026 | Monitor live in Sentry on `GET /api/health` (every minute, 5-second timeout) and passing. Sentry's alert email was received by the developer on 12/7/2026 |
 | ☐ | Support contact wired into web and mobile | Dev | | |
 | ☐ | A real crew member can create, publish and manage their own listing on web and mobile (built 11/29/2026; mobile screen checked on a phone) | Dev | | |
 | ☐ | Synthetic seed profiles switched off (`DECKBOOK_SEED_LISTINGS=off` on production); demo accounts, `e2e-*` and `probe-*` accounts and their bookings removed from production | Dev | | |
