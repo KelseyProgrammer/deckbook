@@ -17,6 +17,7 @@
     "@deckbook/types": "workspace:*",
     "@deckbook/ui": "workspace:*",
     "@paralleldrive/cuid2": "^3.3.0",
+    "@sentry/nextjs": "^11.24.0",
     "better-auth": "^1.7.5",
     "next": "^15.1.0",
     "react": "^19.0.0",

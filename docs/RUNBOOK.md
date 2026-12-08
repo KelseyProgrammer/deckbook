@@ -102,6 +102,7 @@ Stored only in the host's environment settings, never in the repository. Names o
 | `STRIPE_LIVE_MODE` | Vercel, production only | must be `confirmed` for live keys to work; unset in test mode |
 | `S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_BUCKET`, `S3_REGION`, `S3_FORCE_PATH_STYLE` | Vercel | credential document storage |
 | `ADMIN_EMAILS` | Vercel | who may open `/admin/*`; these addresses cannot self-register |
+| `SENTRY_DSN` or `NEXT_PUBLIC_SENTRY_DSN` | Vercel, production only | connection key for error monitoring; unset = monitoring off |
 | `EXPO_PUBLIC_API_URL` | `apps/mobile/eas.json` | API host baked into mobile builds |
 
 Changing a variable needs a redeploy to take effect. If the site address changes, also update
@@ -145,6 +146,8 @@ document row without its object shows up in the orphan sweep (§5).
 | Account deletions | Users delete their own account in the app. Each leaves a row in `account_deletion_record`. A row with `stripeCloseState = FAILED` means the crew member's Stripe account was not closed — close it in the Stripe dashboard | Dev |
 | Orphaned document files | `node --env-file=<env> scripts/sweep-orphan-credentials.mjs` — dry run by default, `--delete` to remove, never touches files under 24 hours old | Dev |
 | Dependency and platform updates | Essential Upkeep under SOW §7.iii: security updates, changes required by Apple, Google, Stripe or Expo, yearly Expo SDK upgrade | Dev |
+| Error reports | The monitoring service's inbox (Sentry). Server-side failures on the production deployment only: requests that throw, and every "operator follow-up" line the code logs. Reports carry no user details, IP address, cookies, headers, request contents or query strings (`apps/web/lib/monitoring.ts`). `/admin/monitoring` shows whether monitoring is on and sends a test report | Dev |
+| Uptime | The uptime monitor calls `GET /api/health` (200 `{ ok: true }` when the site reaches its database, 503 when it does not) | Dev |
 | Monthly check | Stripe webhook delivery log clean; latest backup present; `pnpm test` and `pnpm compliance:check` green on `main` | Dev |
 
 Never change a booking's state, a verified flag or a payout by editing the database directly, except
@@ -208,7 +211,7 @@ is set on production and the site is redeployed; after that the board shows real
 
 ## 8. Known limits at the time of writing
 
-- No error monitoring or uptime alerting yet (B3).
+- Error monitoring is built but stays off until a monitoring connection key is set on production; the uptime monitor is not yet created (B3). Neither the browser nor the phone app is monitored — server side only. Stack traces in reports point at built files, not source lines (source maps are not uploaded).
 - Rate limiting and the board cache are per server instance and in memory.
 - Admin accounts have no second sign-in factor (scope item 4).
 - No way for a user to raise a dispute in the app; the 48-hour window simply elapses (Part C, not
