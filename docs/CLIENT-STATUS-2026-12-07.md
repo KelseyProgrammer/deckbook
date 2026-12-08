@@ -136,11 +136,32 @@ Chris
 
 ---
 
-## Short text version
+## Text message version
 
-> DECKBOOK update: crew can now create their own listings, people can delete their accounts, and
-> the site is ready for your legal documents. App store text is drafted for you to read. Almost
-> everything left needs something from you. Biggest ones: an Apple Developer account (start this
-> first, it's the slowest), a Google Play account, a privacy policy link, a support email, your
-> four legal documents, your refund rules and fee, and a Stripe account for real payments. Full
-> list by email.
+*Written by Chris, 12/7/2026. Goes out first; the email above follows with the full details and the
+app store text.*
+
+Hi Andrew, it's Chris with a DECKBOOK update.
+
+Where things stand: the building I can do on my own is nearly done. Crew can now sign up and list themselves, people can delete their own accounts, refunds are set up, and the site is ready for your legal documents. Real payments stay locked until you give me a written go-ahead, so no real money can move yet.
+
+What I need from you, in order:
+1. An Apple Developer account in the company's name. Please start this first. Apple needs a D-U-N-S number (a business ID), and that's the slowest step. Add me as an admin.
+2. A Google Play Console account in the company's name. Add me as an admin.
+3. A link to your privacy policy on a public web page.
+4. A support email address for users.
+5. Your OK or edits on the app store text I'm emailing you.
+6. Final Terms of Service, Privacy Policy, booking agreement and cancellation policy, approved by your attorney.
+7. Your refund rules: how much the boat gets back if the trip is cancelled for weather, if the boat cancels, and if the crew member cancels. If it's less than a full refund, who keeps the rest?
+8. Your platform fee (the % DECKBOOK takes per booking).
+9. A Stripe account in the company's name for real payments. I'll walk you through it.
+10. A one-line written go-ahead to turn on real payments.
+11. Emails for anyone who should have admin access.
+
+Later: company-owned accounts for hosting, the database, app builds, the code and a domain, so I can move everything into your name.
+
+Also good to know:
+- I picked some default settings to keep things moving. For example, crew listings go live without an approval step, and you can take them down after. The full list is in my email. Reply OK or tell me what to change.
+- Four things aren't in our agreement, so I won't start them unless you ask: automatic crew payouts, handling chargebacks and failed payouts, two-step sign-in for admins, and fixing two admin dashboard numbers that read low. That last one matters because the retainer start is based on completed bookings. I'd recommend the first three before real money moves.
+
+Full details are coming by email. Thanks!
