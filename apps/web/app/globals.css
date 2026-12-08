@@ -799,4 +799,7 @@ label.listing__day { cursor: pointer; }
 .footer__docs { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); margin: var(--s-4) 0 0; }
 .footer__docs a { font-size: 13px; color: var(--navy-muted); }
 .footer__docs a:hover { color: var(--brass-bright); }
+.footer__support { margin: var(--s-4) 0 0; font-size: 13px; color: var(--navy-muted); }
+.footer__support a { color: var(--navy-muted); text-decoration: underline; overflow-wrap: anywhere; }
+.footer__support a:hover { color: var(--brass-bright); }
 .auth__disclaimer a { color: var(--brass-text); }

@@ -13,7 +13,7 @@
 |---|---|---|
 | 1 | Approval of the text in Sections 2 and 3 | SOW §6.i: timely approval of listing text and screenshots |
 | 2 | A public privacy policy URL | Both stores refuse a submission without one |
-| 3 | A support contact (email or web page) | Required by both stores; also shown in the app |
+| 3 | ~~A support contact (email or web page)~~ — set 12/7/2026 by the developer, for now: `Amenthomeandtechservices@gmail.com` (one setting, `apps/web/lib/support-contact.ts`). The client may replace it with their own | Required by both stores; also shown in the app |
 | 4 | Answers for Sections 5 and 6, checked against the privacy policy | The privacy labels and Data safety form are declarations made in the client's name |
 | 5 | Primary category choice (Section 2) | A positioning call |
 | 6 | Whether the listing may name South Florida | Sets expectations about where crew are listed |

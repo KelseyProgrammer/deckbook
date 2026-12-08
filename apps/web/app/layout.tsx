@@ -3,6 +3,7 @@ import Link from "next/link";
 import { DisclaimerD2, Container } from "@deckbook/ui";
 import { listingsSynthetic } from "../lib/launch-state";
 import { publishedDocuments } from "../lib/legal-documents";
+import { supportContact } from "../lib/support-contact";
 // Fonts are bundled in the repo (public/fonts/v1 + fonts.css) — the build makes no
 // network request for them. fonts.css sets the --next-font-* vars tokens.css reads.
 import "./fonts.css";
@@ -17,6 +18,7 @@ export const metadata = {
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
+  const support = supportContact();
   return (
     <html lang="en">
       <head>
@@ -74,6 +76,12 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
                   <a key={d.key} href={`/legal/${d.key}`}>{d.title}</a>
                 ))}
               </nav>
+            )}
+            {/* SOW v2 A4: shown only while a support address is set (lib/support-contact.ts). */}
+            {support && (
+              <p className="footer__support">
+                Support: <a href={support.mailto}>{support.email}</a>
+              </p>
             )}
             <p className="footer__legal">
               © 2026 DECKBOOK · SOUTH FLORIDA FISHERY{listingsSynthetic ? " · SYNTHETIC LISTINGS" : ""}
