@@ -1,6 +1,6 @@
 import * as Sentry from "@sentry/nextjs";
 import { after } from "next/server";
-import { DATA_COLLECTION, monitoringSettings, scrubEvent } from "./monitoring";
+import { DATA_COLLECTION, isNoise, monitoringSettings, scrubEvent } from "./monitoring";
 
 /* Error monitoring start-up (SOW v2 B3) — the one place the monitoring library is
    switched on. The rules (when it is on, what is never sent) are in ./monitoring.ts.
@@ -23,6 +23,8 @@ export function startMonitoring() {
     // Every console.error in the code is an operator-follow-up line; report those too.
     integrations: [Sentry.captureConsoleIntegration({ levels: ["error"] })],
     beforeSend(event) {
+      // Runtime notices are not failures: send nothing.
+      if (isNoise(event as unknown as Parameters<typeof isNoise>[0])) return null;
       // Serverless: keep the request alive until the report is out. Outside a
       // request (start-up, background work) there is nothing to hold open.
       try {

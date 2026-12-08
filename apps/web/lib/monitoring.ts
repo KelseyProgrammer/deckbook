@@ -56,6 +56,20 @@ type ScrubbableEvent = {
   extra?: Record<string, unknown>;
 };
 
+// Node prints its own notices ("(node:8) ExperimentalWarning: ...") through the error
+// channel on every server start. They are not failures of the site.
+const NODE_NOTICE = /^\s*\(node:\d+\) \w*Warning:/;
+
+/** True for reports that are runtime noise, not a failure — these are not sent. */
+export function isNoise(event: ScrubbableEvent): boolean {
+  const texts = [
+    event.message,
+    event.logentry?.message,
+    ...(event.exception?.values ?? []).map((v) => v.value),
+  ];
+  return texts.some((t) => typeof t === "string" && NODE_NOTICE.test(t));
+}
+
 /** The last check before a report leaves: no user, no request contents, no email addresses. */
 export function scrubEvent<E extends ScrubbableEvent>(event: E): E {
   delete event.user;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DATA_COLLECTION, monitoringSettings, scrubEvent } from "./monitoring";
+import { DATA_COLLECTION, isNoise, monitoringSettings, scrubEvent } from "./monitoring";
 
 const DSN = "https://abc123@o1.ingest.sentry.io/42";
 
@@ -97,5 +97,24 @@ describe("scrubEvent", () => {
     expect(scrubEvent({})).toEqual({});
     expect(scrubEvent({ request: {}, exception: { values: [{}] } })).toEqual({ request: {}, exception: { values: [{}] } });
     expect(scrubEvent({ request: { url: "not a url?x=1" } }).request).toEqual({ url: "not a url" });
+  });
+});
+
+describe("isNoise", () => {
+  const notice =
+    "(node:8) ExperimentalWarning: vm.USE_MAIN_CONTEXT_DEFAULT_LOADER is an experimental feature and might change at any time";
+
+  it("drops Node's own start-up notices, however they arrive", () => {
+    expect(isNoise({ message: notice })).toBe(true);
+    expect(isNoise({ logentry: { message: "(node:4123) DeprecationWarning: something old" } })).toBe(true);
+    expect(isNoise({ exception: { values: [{ value: notice }] } })).toBe(true);
+  });
+
+  it("keeps real failures, including ones that merely mention a warning", () => {
+    expect(isNoise({ message: "payout release failed for booking b1" })).toBe(false);
+    expect(isNoise({ message: "health check: the database did not answer" })).toBe(false);
+    expect(isNoise({ message: "refund failed: Warning: card declined (node:8)" })).toBe(false);
+    expect(isNoise({ exception: { values: [{ value: "Can't reach database server" }] } })).toBe(false);
+    expect(isNoise({})).toBe(false);
   });
 });
