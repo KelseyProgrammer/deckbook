@@ -1,6 +1,6 @@
 # Web demo — shipping the Expo build as a shareable link
 
-> **Live:** https://deckbook-demo.vercel.app (first deployed 2026-10-01, redeployed under the DECKBOOK name 2026-11-16, with the new logo 2026-11-17, and on 2026-11-29 with account deletion, crew listings and the sign-up agreement checkbox; that deploy also made every screen open directly by its address — see step 2), via the recipe
+> **Live:** https://deckbook-demo.vercel.app (first deployed 2026-10-01, redeployed under the DECKBOOK name 2026-11-16, with the new logo 2026-11-17, and on 2026-11-29 with account deletion, crew listings and the sign-up agreement checkbox; that deploy also made every screen open directly by its address — see step 2; redeployed 2026-12-07 with the Contact support row on the Account tab), via the recipe
 > below; Vercel project `deckbook-demo`, git auto-deploy deliberately disconnected —
 > redeploys are CLI-only, re-export then `vercel deploy --prod` from `apps/mobile/dist`).
 
