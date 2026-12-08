@@ -211,7 +211,7 @@ is set on production and the site is redeployed; after that the board shows real
 
 ## 8. Known limits at the time of writing
 
-- Error monitoring is built but stays off until a monitoring connection key is set on production; the uptime monitor is not yet created (B3). Neither the browser nor the phone app is monitored — server side only. Stack traces in reports point at built files, not source lines (source maps are not uploaded).
+- Error monitoring and the uptime monitor are live (Sentry, on the developer's account until the B4 transfer). Neither the browser nor the phone app is monitored — server side only. Stack traces in reports point at built files, not source lines (source maps are not uploaded).
 - Rate limiting and the board cache are per server instance and in memory.
 - Admin accounts have no second sign-in factor (scope item 4).
 - No way for a user to raise a dispute in the app; the 48-hour window simply elapses (Part C, not
