@@ -117,7 +117,7 @@ row against the privacy policy before it is entered in App Store Connect.
 | Payment info (card, bank) | No — handled by Stripe | — | — | Card entry happens on Stripe's page; payout details are entered with Stripe |
 | Precise or coarse device location | No | — | — | Home port is chosen from a list by the crew member |
 | Contacts, health, browsing or search history | No | — | — | |
-| Identifiers for advertising, usage analytics, diagnostics | No | — | — | No analytics, advertising or crash-reporting library is installed today. **This changes if error monitoring is added under B3** |
+| Identifiers for advertising, usage analytics, diagnostics | No | — | — | No analytics, advertising or crash-reporting library is in the app. Since 12/7/2026 the SERVER reports its own failures to an error monitor (B3), with user details, IP address, cookies, headers and request contents never sent; nothing is collected from the device. The client confirms this row stays "No" against the privacy policy |
 | Tracking across other companies' apps and sites | No | — | — | The privacy manifest declares no tracking |
 
 Camera and photo-library access are requested only on the credential upload screen, with these
@@ -138,7 +138,7 @@ The same facts in Play's terms; the client confirms against the privacy policy.
 | Financial info: purchase history | Collected, required for bookings, app functionality | Booking records |
 | Financial info: payment info | Not collected by the app | Stripe |
 | Location, contacts, health, messages, web history | Not collected | |
-| App activity, device IDs, diagnostics | Not collected today | Changes if error monitoring is added |
+| App activity, device IDs, diagnostics | Not collected from the app | Server-side error monitoring only (B3), no user or device data; client to confirm |
 
 ## 7. Review notes (draft, both stores)
 
