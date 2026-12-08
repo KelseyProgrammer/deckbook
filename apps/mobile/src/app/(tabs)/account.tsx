@@ -1,6 +1,7 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
+import * as Linking from "expo-linking";
 import { authClient, signOut, useSession } from "../../../lib/auth-client";
 import { API_URL } from "../../../lib/api";
 import { authGuardState, shouldRedirectToSignIn } from "../../../lib/auth-guard";
@@ -8,6 +9,7 @@ import { getBoard } from "../../../lib/board";
 import type { Me } from "../../../lib/claim-state";
 import { boardStatus } from "../../../lib/listing";
 import { fetchOwnListing } from "../../../lib/listing-api";
+import { supportFromResponse, type SupportContact } from "../../../lib/support";
 import { BrassButton } from "../../../components/brass-button";
 import { color, font, radius, space } from "../../../lib/tokens";
 
@@ -28,12 +30,35 @@ type ClaimState =
   | { kind: "claimed"; displayName: string }
   | { kind: "error" };
 
+/** Ask the server for the support address. Never throws; null hides the row. */
+async function fetchSupport(): Promise<SupportContact | null> {
+  try {
+    const res = await fetch(`${API_URL}/api/support`);
+    if (!res.ok) return null;
+    return supportFromResponse(await res.json());
+  } catch {
+    return null;
+  }
+}
+
 export default function AccountScreen() {
   const router = useRouter();
   const { data: session, isPending, error: sessionError, refetch } = useSession();
   const gate = authGuardState({ isPending, session, error: sessionError });
   const [signingOut, setSigningOut] = useState(false);
   const [claim, setClaim] = useState<ClaimState>({ kind: "idle" });
+  const [support, setSupport] = useState<SupportContact | null>(null);
+
+  // Support address (SOW v2 A4): read once; the row is absent until one comes back.
+  useEffect(() => {
+    let cancelled = false;
+    void fetchSupport().then((s) => {
+      if (!cancelled) setSupport(s);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const user = session?.user as { name?: string; accountType?: string } | undefined;
   const accountType = user?.accountType ?? null;
@@ -228,6 +253,21 @@ export default function AccountScreen() {
         <Text style={styles.signOutText}>{signingOut ? "Signing out…" : "Sign out"}</Text>
       </Pressable>
 
+      {support && (
+        <Pressable
+          style={styles.support}
+          // No mail app set up: the address stays on screen to copy by hand.
+          onPress={() => void Linking.openURL(support.mailto).catch(() => {})}
+          accessibilityRole="link"
+          accessibilityLabel={`Contact support at ${support.email}`}
+        >
+          <Text style={styles.supportLabel}>Contact support</Text>
+          <Text style={styles.supportEmail} selectable>
+            {support.email}
+          </Text>
+        </Pressable>
+      )}
+
       <Pressable
         style={styles.deleteLink}
         onPress={() => router.push("/delete-account")}
@@ -331,6 +371,22 @@ const styles = StyleSheet.create({
   },
   signOutDisabled: { opacity: 0.5 },
   signOutText: { fontFamily: font.body, fontSize: 15, fontWeight: "600", color: color.brassText },
+
+  support: {
+    marginTop: space.s5,
+    marginHorizontal: space.s3,
+    minHeight: 48,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: space.s1,
+  },
+  supportLabel: {
+    fontFamily: font.body,
+    fontSize: 14,
+    color: color.brassText,
+    textDecorationLine: "underline",
+  },
+  supportEmail: { fontFamily: font.body, fontSize: 13, color: color.inkSoft, textAlign: "center" },
 
   deleteLink: {
     marginTop: space.s4,

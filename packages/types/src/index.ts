@@ -93,3 +93,6 @@ export * from "./booking-pricing";
 
 // ---------- CREW-CREATED LISTINGS (SOW v2 Addendum 1) ----------
 export * from "./crew-listing";
+
+// ---------- SUPPORT CONTACT (SOW v2 A4) ----------
+export * from "./support-contact";
