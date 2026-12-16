@@ -13,7 +13,7 @@
 
 | Piece | Service | Today | Notes |
 |---|---|---|---|
-| Web app + API | Vercel project `deckbook-web` | `https://deckbook-web.vercel.app` | Root directory `apps/web`. No custom domain yet. |
+| Web app + API | Vercel project `deckbook-web` | `https://www.deckbook.site` | Root directory `apps/web`. `deckbook.site` redirects to `www`. `https://deckbook-web.vercel.app` still serves the same deployment: the current preview APK, the demo proxy and the Stripe test webhook call it, so do not remove or redirect it. `BETTER_AUTH_URL` (payment and payout return links) is the `www` address. |
 | Browser demo of the mobile app | Vercel project `deckbook-demo` | `https://deckbook-demo.vercel.app` | Demo surface only; retire or keep off the production API at go-live. |
 | Database | Neon Postgres, through the Vercel storage integration | one database | Variables are marked Sensitive and cannot be read back from the CLI. |
 | Credential documents | Cloudflare R2 bucket `credential-docs` | private, presigned access only | Client-side Cloudflare account. |
@@ -195,7 +195,7 @@ around-the-clock coverage (SOW §7.iii).
 | Expo | mobile builds | | expo.dev/support |
 | GitHub | source | | support.github.com |
 | Apple Developer / Google Play | store listings | | |
-| Domain registrar | domain | | |
+| Domain registrar | `deckbook.site` — bought through Vercel 12/16/2026 on the developer's Vercel account, Vercel nameservers, renews 12/16/2027; moves to the client under B4 | | vercel.com/help |
 
 **Legal documents.** The four documents live in `apps/web/lib/legal-documents.ts`. To publish or revise
 one: paste the client's text into `body` exactly as supplied, set `version` to the client's identifier

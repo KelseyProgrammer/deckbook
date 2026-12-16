@@ -10,13 +10,13 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://deckbook-web.vercel.app"
+        "EXPO_PUBLIC_API_URL": "https://www.deckbook.site"
       }
     },
     "production": {
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://deckbook-web.vercel.app"
+        "EXPO_PUBLIC_API_URL": "https://www.deckbook.site"
       }
     }
   },

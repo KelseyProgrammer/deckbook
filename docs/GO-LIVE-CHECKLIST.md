@@ -86,7 +86,7 @@ date, a Stripe id). "Dev" is the developer; "Client" is DECKBOOK LLC.
 | ☐ | File storage (Cloudflare R2) — client logs in as owner | Client + Dev | | |
 | ☐ | Mobile build service (Expo/EAS) in a client-owned account | Client + Dev | | |
 | ☐ | Source repository in a client-owned account | Client + Dev | | |
-| ☐ | Domain registered to the client and pointed at production (none exists today) | Client + Dev | | |
+| ☐ | Domain registered to the client and pointed at production | Client + Dev | | `deckbook.site` pointed at production 12/16/2026 (`www` is the main address). Still registered on the developer's Vercel account — tick when it is in the client's name (B4). The credential bucket's CORS list must include `https://www.deckbook.site` before browser uploads work there (`docs/STORAGE-SWAP.md`) |
 | ☐ | Developer keeps the admin access needed to operate each account | Client | | |
 | ☐ | Contacts table in `docs/RUNBOOK.md` §7 filled in | Dev + Client | | |
 
