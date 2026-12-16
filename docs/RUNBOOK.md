@@ -13,7 +13,7 @@
 
 | Piece | Service | Today | Notes |
 |---|---|---|---|
-| Web app + API | Vercel project `deckbook-web` | `https://www.deckbook.site` | Root directory `apps/web`. `deckbook.site` redirects to `www`. `https://deckbook-web.vercel.app` still serves the same deployment: the current preview APK, the demo proxy and the Stripe test webhook call it, so do not remove or redirect it. `BETTER_AUTH_URL` (payment and payout return links) is the `www` address. |
+| Web app + API | Vercel project `deckbook-web` | `https://www.deckbook.site` | Root directory `apps/web`. `deckbook.site` redirects to `www`. `https://deckbook-web.vercel.app` still serves the same deployment: the current preview APK and the Stripe test webhook call it (the demo proxy moved to the `www` address 12/16/2026), so do not remove or redirect it. `BETTER_AUTH_URL` (payment and payout return links) is the `www` address. |
 | Browser demo of the mobile app | Vercel project `deckbook-demo` | `https://deckbook-demo.vercel.app` | Demo surface only; retire or keep off the production API at go-live. |
 | Database | Neon Postgres, through the Vercel storage integration | one database | Variables are marked Sensitive and cannot be read back from the CLI. |
 | Credential documents | Cloudflare R2 bucket `credential-docs` | private, presigned access only | Client-side Cloudflare account. |
