@@ -3,6 +3,7 @@
 > **Live:** https://deckbook-demo.vercel.app (first deployed 2026-10-01, redeployed under the DECKBOOK name 2026-11-16, with the new logo 2026-11-17, and on 2026-11-29 with account deletion, crew listings and the sign-up agreement checkbox; that deploy also made every screen open directly by its address — see step 2; redeployed 2026-12-07 with the Contact support row on the Account tab), via the recipe
 > below; Vercel project `deckbook-demo`, git auto-deploy deliberately disconnected —
 > redeploys are CLI-only, re-export then `vercel deploy --prod` from `apps/mobile/dist`).
+> **Redeployed 2026-12-16** against the custom domain: web links and the `/api` proxy now go to `https://www.deckbook.site`.
 
 Branch `web-parity`. This is the mobile app running in a browser (react-native-web
 via `expo export --platform web`) so the client can click through Slices 1–5 without
@@ -21,14 +22,14 @@ the whole audit below ran through it.)
 
 ## Fastest shareable link (Vercel static site + rewrite)
 
-The API already lives at `https://deckbook-web.vercel.app` (test mode). Stand the
+The API already lives at `https://www.deckbook.site` (test mode). Stand the
 web bundle up as a **second** Vercel project that proxies its own `/api/*` to it.
 
 1. **Build the bundle**, pointing it at its own origin (relative same-origin):
 
    ```bash
    cd apps/mobile
-   EXPO_PUBLIC_API_URL=https://<DEMO_HOST> EXPO_PUBLIC_WEB_URL=https://deckbook-web.vercel.app \
+   EXPO_PUBLIC_API_URL=https://<DEMO_HOST> EXPO_PUBLIC_WEB_URL=https://www.deckbook.site \
      npx expo export --platform web --clear --output-dir dist
    ```
 
@@ -56,7 +57,7 @@ web bundle up as a **second** Vercel project that proxies its own `/api/*` to it
    > the proxy ran, which is why the 10/1 "verified" pass missed it. Verify the bake
    > before deploying: `grep -ro 'localhost:9100\|localhost:3000' dist/_expo` must
    > come back empty, and the only hosts in the bundle must be `<DEMO_HOST>` and the live
-   > site (`deckbook-web.vercel.app`, from `EXPO_PUBLIC_WEB_URL`).
+   > site (`www.deckbook.site`, from `EXPO_PUBLIC_WEB_URL`).
 
 2. **Add `apps/mobile/dist/vercel.json`** so the static host proxies the API and
    serves the SPA:
@@ -65,7 +66,7 @@ web bundle up as a **second** Vercel project that proxies its own `/api/*` to it
    {
      "cleanUrls": true,
      "rewrites": [
-       { "source": "/api/:path*", "destination": "https://deckbook-web.vercel.app/api/:path*" },
+       { "source": "/api/:path*", "destination": "https://www.deckbook.site/api/:path*" },
        { "source": "/crew/:id", "destination": "/crew/[id]" },
        { "source": "/bookings/:id", "destination": "/bookings/[id]" }
      ]

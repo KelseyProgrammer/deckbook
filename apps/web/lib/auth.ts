@@ -29,7 +29,7 @@ export const auth = betterAuth({
     "http://localhost:3002",
     "https://www.deckbook.site", // custom domain (12/16/2026); the bare domain redirects here
     "https://deckbook.site",
-    // Still serving: the phone build and the demo proxy call the API on this host.
+    // Still serving: the current phone build calls the API on this host.
     "https://deckbook-web.vercel.app",
     "https://deckbook-demo.vercel.app", // DEV/DEMO ONLY — web-parity demo, remove before launch
   ],
