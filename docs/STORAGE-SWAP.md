@@ -33,6 +33,7 @@ works identically if the client prefers it (same vars, plus region/IAM specifics
    [
      {
        "AllowedOrigins": [
+         "https://www.deckbook.site",
          "https://deckbook-demo.vercel.app",
          "https://deckbook-web.vercel.app"
        ],
