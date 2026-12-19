@@ -195,7 +195,7 @@ around-the-clock coverage (SOW §7.iii).
 | Expo | mobile builds | | expo.dev/support |
 | GitHub | source | | support.github.com |
 | Apple Developer / Google Play | store listings | | |
-| Domain registrar | `deckbook.site` — bought through Vercel 12/16/2026 on the developer's Vercel account, Vercel nameservers, renews 12/16/2027; moves to the client under B4 | | vercel.com/help |
+| Domain registrar | `deckbook.site` — bought through Vercel 12/16/2026; registration moved to the client's Vercel team `DECKBOOK` 12/19/2026 (client approved the move), Vercel nameservers, renews 12/16/2027 on the client's billing | | vercel.com/help |
 
 **Legal documents.** The four documents live in `apps/web/lib/legal-documents.ts`. To publish or revise
 one: paste the client's text into `body` exactly as supplied, set `version` to the client's identifier
