@@ -81,8 +81,8 @@ date, a Stripe id). "Dev" is the developer; "Client" is DECKBOOK LLC.
 
 | ✓ | Item | Owner | Date | Evidence |
 |---|---|---|---|---|
-| ☐ | Hosting (Vercel) in a client-owned account; client logs in as owner | Client + Dev | | |
-| ☐ | Database (Neon) in a client-owned account; client logs in as owner | Client + Dev | | |
+| ☑ | Hosting (Vercel) in a client-owned account; client logs in as owner | Client + Dev | 12/19/2026 | Both projects (`deckbook-web`, `deckbook-demo`) transferred to the client's Vercel team `DECKBOOK` (Pro plan; client is Owner, developer is Member). All 37 settings, the site addresses and the GitHub link came across; every address checked after the move |
+| ☐ | Database (Neon) in a client-owned account; client logs in as owner | Client + Dev | | Not yet: the database stayed on the developer's Vercel account when the projects moved 12/19/2026 (the site uses copied connection values) |
 | ☐ | File storage (Cloudflare R2) — client logs in as owner | Client + Dev | | |
 | ☐ | Mobile build service (Expo/EAS) in a client-owned account | Client + Dev | | |
 | ☐ | Source repository in a client-owned account | Client + Dev | | |
