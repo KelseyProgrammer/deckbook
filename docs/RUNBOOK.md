@@ -13,9 +13,9 @@
 
 | Piece | Service | Today | Notes |
 |---|---|---|---|
-| Web app + API | Vercel project `deckbook-web` | `https://www.deckbook.site` | Root directory `apps/web`. `deckbook.site` redirects to `www`. `https://deckbook-web.vercel.app` still serves the same deployment: the current preview APK and the Stripe test webhook call it (the demo proxy moved to the `www` address 12/16/2026), so do not remove or redirect it. `BETTER_AUTH_URL` (payment and payout return links) is the `www` address. |
-| Browser demo of the mobile app | Vercel project `deckbook-demo` | `https://deckbook-demo.vercel.app` | Demo surface only; retire or keep off the production API at go-live. |
-| Database | Neon Postgres, through the Vercel storage integration | one database | Variables are marked Sensitive and cannot be read back from the CLI. |
+| Web app + API | Vercel project `deckbook-web`, on the client's Vercel team `DECKBOOK` since 12/19/2026 | `https://www.deckbook.site` | Root directory `apps/web`. `deckbook.site` redirects to `www`. `https://deckbook-web.vercel.app` still serves the same deployment: the current preview APK and the Stripe test webhook call it (the demo proxy moved to the `www` address 12/16/2026), so do not remove or redirect it. `BETTER_AUTH_URL` (payment and payout return links) is the `www` address. |
+| Browser demo of the mobile app | Vercel project `deckbook-demo`, on the client's Vercel team `DECKBOOK` since 12/19/2026 | `https://deckbook-demo.vercel.app` | Demo surface only; retire or keep off the production API at go-live. |
+| Database | Neon Postgres, through the Vercel storage integration | one database | Variables are marked Sensitive and cannot be read back from the CLI. The database itself (resource `neon-bistre-umbrella`) is still on the developer's Vercel account: the 12/19/2026 project transfer copied the connection values but left the database behind, so it is no longer linked to the project in Vercel's Storage tab. It moves to the client as a separate step. |
 | Credential documents | Cloudflare R2 bucket `credential-docs` | private, presigned access only | Client-side Cloudflare account. |
 | Payments | Stripe (Connect, Express dashboards for crew) | **test mode** | Stripe holds identity, bank and tax data; the database holds ids only. |
 | Mobile builds | Expo EAS project `@krixament/deckbook` | preview APK only | `com.deckbook.app`, scheme `deckbook://`. |
@@ -211,7 +211,7 @@ is set on production and the site is redeployed; after that the board shows real
 
 ## 8. Known limits at the time of writing
 
-- Error monitoring and the uptime monitor are live (Sentry, on the developer's account until the B4 transfer). Neither the browser nor the phone app is monitored — server side only. Stack traces in reports point at built files, not source lines (source maps are not uploaded).
+- Error monitoring and the uptime monitor are live (Sentry, resource `sentry-red-drum`, still on the developer's Vercel account after the 12/19/2026 project transfer; the project keeps the copied connection values). Neither the browser nor the phone app is monitored — server side only. Stack traces in reports point at built files, not source lines (source maps are not uploaded).
 - Rate limiting and the board cache are per server instance and in memory.
 - Admin accounts have no second sign-in factor (scope item 4).
 - No way for a user to raise a dispute in the app; the 48-hour window simply elapses (Part C, not
