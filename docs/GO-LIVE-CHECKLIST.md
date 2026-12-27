@@ -34,16 +34,16 @@ date, a Stripe id). "Dev" is the developer; "Client" is DECKBOOK LLC.
 
 | ✓ | Item | Owner | Date | Evidence |
 |---|---|---|---|---|
-| ☐ | Client's Stripe account activated for live payments; developer access granted | Client | | |
+| ☑ | Client's Stripe account activated for live payments; developer access granted | Client | 12/23/2026 | The DECKBOOK LLC Stripe account shows charges and payouts switched on and nothing outstanding (read-only look, 12/23/2026); the developer is an administrator on it. Nothing has been changed on the live account and no live key is in use: the site runs on that account's sandbox. Not confirmed: whether the Connect platform profile has been accepted on the live account — the client's decision |
 | ☐ | Live secret key, publishable key and webhook signing secret set on the production host only (never in the repo, never on Preview) | Dev | | |
 | ☐ | Live webhook endpoint registered for `/api/stripe/webhook` (`checkout.session.completed`) | Dev | | |
-| ☐ | Live/test key-mismatch guard in place: the build fails and Stripe calls are refused on mixed key modes (built 11/28/2026, `packages/payments/src/key-mode.mjs`) | Dev | | |
+| ☑ | Live/test key-mismatch guard in place: the build fails and Stripe calls are refused on mixed key modes (built 11/28/2026, `packages/payments/src/key-mode.mjs`) | Dev | 12/23/2026 | Unit tests in `packages/payments/src/key-mode.test.ts`; the build step `scripts/check-stripe-keys.mjs` ran on the 12/23/2026 production deploy with the client's sandbox keys and passed as test mode. Never exercised with real live keys — that happens at cutover |
 | ☐ | `STRIPE_LIVE_MODE=confirmed` set on production only, and only after the written confirmation in Section 1 — live keys are refused without it | Dev | | |
 | ☐ | No "synthetic" or "test mode" label showing on the home page, footer or a profile (they are derived from the seed registry and the publishable key, so this confirms both really changed; stale demo wording was removed 11/28/2026) | Dev | | |
 | ☐ | One crew member completes live Stripe onboarding; transfers capability active | Dev + Client | | |
 | ☐ | One live booking: funds held → trip complete → 48-hour window → payout, visible in the client's Stripe account, using a small real amount funded by the client (SOW §2.i B1) | Dev + Client | | |
 | ☐ | One live refund completes, visible in the client's Stripe account | Dev + Client | | |
-| ☐ | Refund handling is safe for partial tiers (done 11/29/2026, checked against Stripe test mode) | Dev | | |
+| ☑ | Refund handling is safe for partial tiers (done 11/29/2026, checked against Stripe test mode) | Dev | 11/29/2026 | Pull request #16 (`9941292`): a cancellation refunds up to a target amount using Stripe's own record of what was already refunded. Checked against Stripe test mode on 11/29/2026 |
 | ☐ | Decision on what happens to the part of a payment a partial refund tier does not return (to the crew member, kept by the platform, or split) — nothing in the product moves that money today | Client | | |
 
 ## 3. Legal documents in the product (B2)
@@ -64,12 +64,12 @@ date, a Stripe id). "Dev" is the developer; "Client" is DECKBOOK LLC.
 |---|---|---|---|---|
 | ☐ | Development-only trusted origins removed (`exp://`, `localhost`, demo host) in `apps/web/lib/auth.ts` | Dev | | |
 | ☐ | Production admin allowlist (`ADMIN_EMAILS`) set to the client's addresses only | Dev | | |
-| ☐ | Preview deployments no longer use the production database (guard in code since 11/29/2026; confirm on a preview build that a data page errors and the logs show the stand-in address) | Dev | | |
+| ☑ | Preview deployments no longer use the production database (guard in code since 11/29/2026; confirm on a preview build that a data page errors and the logs show the stand-in address) | Dev | 12/26/2026 | Preview build of pull request #33: `/directory` returned 500 and its log shows the guard's notice and a connection attempt to the stand-in address `127.0.0.1:1`, not the database host; `/api/health` returned 503. The database variables are still assigned to Preview on Vercel — the guard in `packages/db/src/datasource.ts` is the protection |
 | ☐ | Database backups on, and one restore rehearsed (see `docs/RUNBOOK.md` §4) | Dev | | |
 | ☑ | Error monitoring live and a test error received | Dev | 12/7/2026 | Sentry (developer's account, through Vercel; resource `sentry-red-drum`, production only). Test report sent from `/admin/monitoring` and seen in Sentry as issue SENTRY-RED-DRUM-2 |
 | ☑ | Uptime alerting live and a test alert received | Dev | 12/7/2026 | Monitor live in Sentry on `GET /api/health` (every minute, 5-second timeout) and passing. Sentry's alert email was received by the developer on 12/7/2026 |
-| ☐ | Support contact wired into web and mobile | Dev | | |
-| ☐ | A real crew member can create, publish and manage their own listing on web and mobile (built 11/29/2026; mobile screen checked on a phone) | Dev | | |
+| ☐ | Support contact wired into web and mobile | Dev | | Web footer live 12/7/2026 (pull request #22). Still open: the Contact support row in the mobile Account tab has not been checked on a phone, and the address is the developer's stand-in until the client supplies one (Section 1) |
+| ☐ | A real crew member can create, publish and manage their own listing on web and mobile (built 11/29/2026; mobile screen checked on a phone) | Dev | | Web live 11/29/2026 (pull request #13). Still open: the mobile screen has not been checked on a phone |
 | ☐ | Synthetic seed profiles switched off (`DECKBOOK_SEED_LISTINGS=off` on production); demo accounts, `e2e-*` and `probe-*` accounts and their bookings removed from production | Dev | | |
 | ☐ | Demo passwords that appear in scripts and docs no longer open any production account | Dev | | |
 | ☐ | Credential documents stored in a client-owned private bucket; an object URL without a signature is refused | Dev | | |
