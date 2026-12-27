@@ -4,7 +4,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "vercel-build": "node ../../scripts/check-stripe-keys.mjs && node ../../scripts/vercel-migrate.mjs && next build",
+    "vercel-build": "node ../../scripts/check-stripe-keys.mjs && node ../../scripts/vercel-migrate.mjs && next build && node ../../scripts/upload-source-maps.mjs",
     "lint": "eslint .",
     "test": "vitest run"
   },
@@ -26,6 +26,7 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.7",
+    "@sentry/cli": "4.9.0",
     "@types/react": "19.2.18",
     "eslint": "^9.39.5",
     "eslint-config-next": "^15.5.25",
