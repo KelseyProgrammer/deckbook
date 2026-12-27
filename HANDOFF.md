@@ -24,6 +24,15 @@
 > every raster); web and demo redeployed; preview APK build a5942ba9 FINISHED and supersedes 22505efc
 > (not installed on a device; the iOS `expo.icon` file is unchecked until an iOS build exists). SOW v2 (signed 11/9/2026) is the current scope;
 > the working plan is tracked in `docs/SOW-V2-AUDIT.md`.
+>
+> **Stripe, 12/23/2026:** the site now runs on the sandbox of the client's own Stripe account
+> (DECKBOOK LLC), not the developer's test account. Production keys and the webhook signing secret
+> were replaced on Vercel; the sandbox webhook is `we_1Uq1V8…` →
+> `https://deckbook-web.vercel.app/api/stripe/webhook` (`checkout.session.completed`), and a test
+> event was delivered. The old webhook `we_1UFyBb…` on the developer's account is no longer used.
+> Everything below that describes the developer's test account is history. Still to do: clear the
+> old Stripe ids from the production database, one sandbox booking end to end, and the sandbox keys
+> in the local `.env.local` files. The client's live account is activated and untouched.
 
 ## Who / what
 - Builder: solo dev (Mac, bash shell, Node 22.11, pnpm 9.12 installed directly — corepack is broken on this machine and must be avoided; use `npm install -g pnpm` if reinstalling).
