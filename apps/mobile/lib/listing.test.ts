@@ -3,6 +3,7 @@ import {
   boardStatus,
   fieldErrors,
   fisheryToday,
+  isSampleProfileAccount,
   textFromListing,
   toggleDay,
   togglePick,
@@ -105,6 +106,18 @@ describe("fieldErrors — the server's per-field messages off a failed request",
     expect(fieldErrors(null)).toEqual({});
     expect(fieldErrors({ status: 500 })).toEqual({});
     expect(fieldErrors({ fields: "nope" })).toEqual({});
+  });
+});
+
+describe("isSampleProfileAccount", () => {
+  it("is true only for the server's sample-profile answer", () => {
+    expect(isSampleProfileAccount({ status: 404, error: "x", reason: "SAMPLE_PROFILE" })).toBe(true);
+  });
+  it("is false for a plain 'no listing yet', other errors and nothing", () => {
+    expect(isSampleProfileAccount({ status: 404, error: "You don't have a listing yet." })).toBe(false);
+    expect(isSampleProfileAccount({ status: 500, reason: "OTHER" })).toBe(false);
+    expect(isSampleProfileAccount(null)).toBe(false);
+    expect(isSampleProfileAccount("SAMPLE_PROFILE")).toBe(false);
   });
 });
 
