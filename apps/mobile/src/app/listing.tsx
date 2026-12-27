@@ -22,6 +22,7 @@ import {
   boardStatus,
   fieldErrors,
   fisheryToday,
+  isSampleProfileAccount,
   textFromListing,
   toggleDay,
   togglePick,
@@ -46,7 +47,11 @@ import { color, font, radius, space } from "../../lib/tokens";
    M-3: the calendar is theirs; nothing here assigns a day.
    D-3: port and regions are picked from lists, never typed. */
 
-type Load = { kind: "loading" } | { kind: "error" } | { kind: "ready"; listing: OwnerListing | null };
+type Load =
+  | { kind: "loading" }
+  | { kind: "error" }
+  | { kind: "sample" }
+  | { kind: "ready"; listing: OwnerListing | null };
 
 const WEEKDAYS = ["S", "M", "T", "W", "T", "F", "S"];
 
@@ -126,6 +131,7 @@ export default function ListingScreen() {
     try {
       const r = await fetchOwnListing();
       if (r.listing) adopt(r.listing, true);
+      else if (isSampleProfileAccount(r.error)) setLoad({ kind: "sample" });
       else if (r.status === 404) adopt(null, true);
       else setLoad({ kind: "error" });
     } catch {
@@ -253,6 +259,24 @@ export default function ListingScreen() {
         </Text>
         <Pressable style={styles.ghost} onPress={() => router.replace("/")} accessibilityRole="button">
           <Text style={styles.ghostText}>See the crew board</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
+  // An account that drives a sample profile (the demo accounts) can't also create a
+  // listing — say so instead of showing a form the server would refuse. Same words as web.
+  if (load.kind === "sample") {
+    return (
+      <View style={styles.center}>
+        <Stack.Screen options={{ title: "Your listing" }} />
+        <Text style={styles.heading} accessibilityRole="header">This account drives a sample profile</Text>
+        <Text style={[styles.muted, styles.centerBody]}>
+          Sample profiles can&apos;t be edited. To create a listing of your own, sign up with a new
+          crew account.
+        </Text>
+        <Pressable style={styles.ghost} onPress={() => router.replace("/account")} accessibilityRole="button">
+          <Text style={styles.ghostText}>Back to your account</Text>
         </Pressable>
       </View>
     );

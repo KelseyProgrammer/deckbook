@@ -10,7 +10,9 @@ const seams = vi.hoisted(() => ({
   setPublished: vi.fn(),
   setOpenDates: vi.fn(),
   ownListingView: vi.fn(),
+  claimedProfileId: vi.fn(),
 }));
+vi.mock("../../../lib/bookings", () => ({ claimedProfileId: seams.claimedProfileId }));
 vi.mock("../../../lib/auth", () => ({ auth: { api: { getSession: seams.getSession } } }));
 vi.mock("../../../lib/crew-listings", () => ({
   createListing: seams.createListing,
@@ -39,6 +41,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   seams.getSession.mockResolvedValue({ user: CREW });
   seams.ownListingView.mockResolvedValue(VIEW);
+  seams.claimedProfileId.mockResolvedValue(null);
   for (const fn of [seams.createListing, seams.updateListing, seams.setPublished, seams.setOpenDates]) {
     fn.mockResolvedValue({ listing: { id: "p-1" } });
   }
@@ -70,7 +73,21 @@ describe("GET /api/listing", () => {
   });
   it("404 when the caller has none", async () => {
     seams.ownListingView.mockResolvedValue(null);
-    expect((await GET()).status).toBe(404);
+    const res = await GET();
+    expect(res.status).toBe(404);
+    expect(await res.json()).toEqual({ error: "You don't have a listing yet." });
+    expect(seams.claimedProfileId).toHaveBeenCalledWith("u1");
+  });
+  it("404 with a reason when the account drives a sample profile, so the app can say so", async () => {
+    seams.ownListingView.mockResolvedValue(null);
+    seams.claimedProfileId.mockResolvedValue("seed-7");
+    const res = await GET();
+    expect(res.status).toBe(404);
+    expect(await res.json()).toEqual({
+      error: "This account drives a sample profile.",
+      reason: "SAMPLE_PROFILE",
+    });
+    expect(res.headers.get("cache-control")).toBe("no-store");
   });
 });
 

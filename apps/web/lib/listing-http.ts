@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import { auth } from "./auth";
+import { claimedProfileId } from "./bookings";
 import { ownListingView, type ListingResult, type ListingUser } from "./crew-listings";
 import { todayInFishery } from "./rolling-availability";
 
@@ -44,6 +45,14 @@ export async function listingResponse(user: ListingUser, result: ListingResult, 
 
 export async function ownListingResponse(user: ListingUser): Promise<Response> {
   const listing = await ownListingView(user.id, todayInFishery());
-  if (!listing) return Response.json({ error: "You don't have a listing yet." }, { status: 404, headers: NO_STORE });
+  if (!listing) {
+    // An account that drives a sample profile (the demo accounts) can never create a
+    // listing. Still a 404, so older app builds behave as before; `reason` lets the
+    // app explain instead of offering a form whose save would be refused.
+    const body = (await claimedProfileId(user.id))
+      ? { error: "This account drives a sample profile.", reason: "SAMPLE_PROFILE" }
+      : { error: "You don't have a listing yet." };
+    return Response.json(body, { status: 404, headers: NO_STORE });
+  }
   return Response.json({ listing }, { headers: NO_STORE });
 }

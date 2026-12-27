@@ -99,6 +99,15 @@ export function fieldErrors(error: unknown): Record<string, string> {
   return out;
 }
 
+/** True when the server says this account drives a sample profile (the demo accounts):
+    it has no listing and can never create one. The answer is a 404 carrying
+    `reason: "SAMPLE_PROFILE"` (apps/web/lib/listing-http.ts). */
+export function isSampleProfileAccount(error: unknown): boolean {
+  return (
+    !!error && typeof error === "object" && (error as { reason?: unknown }).reason === "SAMPLE_PROFILE"
+  );
+}
+
 /** Today's calendar date on the South Florida docks ("YYYY-MM-DD"), the same day
     the server uses. Falls back to the device's own date if the runtime has no
     time-zone data — the server drops any day outside its window either way. */
